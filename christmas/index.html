@@ -339,6 +339,29 @@
         .closing-photo { min-height: 0; aspect-ratio: 4 / 3; }
       }
 
+      /* ---------- Experiences: laptop & iPad layout ----------
+         Centered heading and toggle, three equal columns with matching
+         landscape photos. The cards already carry every detail of the
+         comparison table, so the table is kept for phones only. */
+      @media (min-width: 761px) {
+        .collection-head { margin-left: auto; margin-right: auto; text-align: center; }
+        .collection-head .lede { max-width: 40em; margin-left: auto; margin-right: auto; }
+        .collection .compare { display: none; }
+        .experiences { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .experiences .exp:last-child { grid-column: auto; }
+        .exp-photo, .exp:nth-child(2) .exp-photo, .experiences .exp:last-child .exp-photo { aspect-ratio: 4 / 3; }
+      }
+
+      @media (min-width: 761px) and (max-width: 1100px) {
+        .experiences { gap: 22px; }
+        .exp-photo { margin-bottom: 16px; }
+        .exp-title { flex-wrap: wrap; gap: 2px 10px; }
+        .exp-title .h3 { font-size: clamp(24px, 3vw, 30px); }
+        .exp-price { font-size: 22px; }
+        .exp-facts { font-size: 13px !important; }
+        .exp p { font-size: 14px; }
+      }
+
       /* ---------- Mobile ---------- */
       @media (max-width: 760px) {
         .masthead-issue { display: none; }
