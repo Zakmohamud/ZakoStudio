@@ -231,19 +231,21 @@
             <input type="hidden" name="Referral code" id="f-code" value="None" />
             <input type="hidden" name="Discount" id="f-discount" value="None" />
             <input type="hidden" name="Source" id="f-source" value="Direct" />
+            <input type="hidden" name="Location" id="f-loc" value="In studio (South Surrey)" />
             <div class="form-trap" aria-hidden="true"><label for="hp">Leave blank</label><input id="hp" name="bot-field" tabindex="-1" autocomplete="off" /></div>
 
             <!-- Step 1 -->
             <section id="step-1" aria-labelledby="t1">
               <h2 class="panel-title" id="t1">Choose your experience</h2>
-              <p class="panel-sub">All sessions take place in our decorated Christmas studio in South Surrey.</p>
+              <div id="loc-toggle" style="margin:0 0 14px"></div>
+              <p class="panel-sub" id="loc-helper">All sessions take place in our decorated Christmas studio in South Surrey.</p>
               <div class="exp-options" id="exp-options"></div>
             </section>
 
             <!-- Step 2 -->
             <section id="step-2" aria-labelledby="t2" hidden>
               <h2 class="panel-title" id="t2">Select a date and time</h2>
-              <p class="panel-sub">Weekend sessions in South Surrey. Only times still open for your experience are shown.</p>
+              <p class="panel-sub" id="date-sub">Weekend sessions in South Surrey. Only times still open for your experience are shown.</p>
               <div id="date-list"><p class="fine" role="status">Loading available dates…</p></div>
               <p class="fine legend" id="pending-legend" hidden>* I’m confirming studio hours for these dates. Request your time and I’ll confirm it before you pay anything.</p>
               <div id="time-block" hidden>
@@ -316,7 +318,7 @@
         const $ = (id) => document.getElementById(id);
         const params = new URLSearchParams(location.search);
 
-        const state = { step: 1, pkg: null, date: null, start: null, discount: null, formStarted: false, sending: false };
+        const state = { step: 1, loc: ZSLocation.current(), pkg: null, date: null, start: null, discount: null, formStarted: false, sending: false };
         let sched = { busy: {}, days: [], bufferMinutes: 10, depositPercent: 50, durations: {} };
 
         const minutesOf = (id) => sched.durations?.[id] || C.packages[id].minutes;
@@ -334,12 +336,17 @@
 
         // ---- Step 1 ----
         function renderExperiences() {
+          $("loc-helper").textContent = C.locations[state.loc].helper;
+          $("date-sub").textContent = state.loc === "home"
+            ? "Pick the day and time that suits you best. I’ll confirm it with you within a day."
+            : "Weekend sessions in South Surrey. Only times still open for your experience are shown.";
           $("exp-options").innerHTML = Object.entries(C.packages).map(([id, p]) => `
             <button type="button" class="exp-option" data-id="${id}" aria-pressed="${state.pkg === id}">
               <img src="${p.photo}-sm.jpg" alt="" loading="lazy"${p.focus ? ` style="object-position: ${p.focus}"` : ""} />
               <span>
                 <span class="name"><span>${p.name}</span><span class="price">$${p.price}</span></span>
                 <span class="meta">${minutesOf(id)} minutes · ${p.images} edited photographs · up to ${p.people} people</span>
+                <span class="meta" style="color:var(--forest)">📍 ${C.locations[state.loc].where}</span>
               </span>
             </button>`).join("");
           document.querySelectorAll(".exp-option").forEach((b) => b.addEventListener("click", () => {
@@ -357,7 +364,7 @@
         function renderDates() {
           const box = $("date-list");
           if (!state.pkg) return;
-          $("pending-legend").hidden = !sched.days.some((d) => d.status !== "secured");
+          $("pending-legend").hidden = state.loc === "home" || !sched.days.some((d) => d.status !== "secured");
           if (!sched.days.length) {
             box.innerHTML = `<p class="day-note">New Christmas dates are being added. Please <a href="${ZS.instagramUrl}" target="_blank" rel="noopener" data-track="instagram_click">message me on Instagram</a> and I’ll let you know what’s available.</p>`;
             return;
@@ -373,7 +380,7 @@
                 return `<button type="button" class="chip" data-date="${d.date}" aria-pressed="${state.date === d.date}" ${full ? "disabled" : ""}>
                   <span class="dow">${fmt(d.date, { weekday: "short" })}</span>
                   <span class="day">${fmt(d.date, { day: "numeric" })}</span>
-                  <small>${full ? "Full" : d.status === "secured" ? `${n} time${n > 1 ? "s" : ""}` : `${n} time${n > 1 ? "s" : ""}*`}</small>
+                  <small>${full ? "Full" : (d.status === "secured" || state.loc === "home") ? `${n} time${n > 1 ? "s" : ""}` : `${n} time${n > 1 ? "s" : ""}*`}</small>
                 </button>`;
               }).join("")}
             </div>`).join("");
@@ -408,7 +415,9 @@
             renderTimes();
             render();
           }));
-          $("day-note").textContent = day.status === "secured"
+          $("day-note").textContent = state.loc === "home"
+            ? `Sessions run ${dur} minutes at your home. I’ll confirm this time with you by email within a day.`
+            : day.status === "secured"
             ? `Sessions run ${dur} minutes. This time is open now, and I’ll confirm it by email within a day.`
             : `Sessions run ${dur} minutes. I’m confirming studio hours for this date, so I’ll confirm your time by email before you pay anything.`;
         }
@@ -437,6 +446,7 @@
                <div class="s-name">${p.name}</div>
                <p class="s-line">${minutesOf(state.pkg)} minutes · ${p.images} edited photographs · up to ${p.people} people</p>
                <dl class="s-rows">
+                 <div><dt>Where</dt><dd>${C.locations[state.loc].where}</dd></div>
                  <div><dt>When</dt><dd>${when}</dd></div>
                  <div><dt>Price</dt><dd>${state.discount ? `<s style="color:var(--ink-soft)">${money(pr.list)}</s> ` : ""}${money(pr.total)} CAD</dd></div>
                  <div><dt>Reservation fee (${sched.depositPercent ?? 50}%)</dt><dd>${money(pr.deposit)}</dd></div>
@@ -447,7 +457,8 @@
           $("mobile-summary").innerHTML = !p ? "" : `
             <dl>
               <div><dt>Experience</dt><dd>${p.name}</dd></div>
-              <div><dt>When</dt><dd>${when}</dd></div>
+              <div><dt>Where</dt><dd>${C.locations[state.loc].where}</dd></div>
+                 <div><dt>When</dt><dd>${when}</dd></div>
               <div><dt>Price</dt><dd>${state.discount ? `<s style="color:var(--ink-soft)">${money(pr.list)}</s> ` : ""}${money(pr.total)} CAD</dd></div>
               <div><dt>Reservation fee (${sched.depositPercent ?? 50}%)</dt><dd>${money(pr.deposit)}</dd></div>
               <div><dt>Remaining balance, after your session</dt><dd>${money(pr.balance)}</dd></div>
@@ -558,11 +569,12 @@
           $("f-exp").value = `${p.name} — ${minutesOf(state.pkg)} min, $${p.price} CAD`;
           $("f-date").value = longDate(state.date);
           $("f-time").value = clock(state.start);
-          $("f-status").value = day?.status === "secured" ? "Studio secured" : "Pending studio confirmation";
+          $("f-status").value = state.loc === "home" ? "Home session (no studio needed)" : day?.status === "secured" ? "Studio secured" : "Pending studio confirmation";
           $("f-price").value = `${money(pr.total)} CAD`;
           $("f-deposit").value = `${money(pr.deposit)} (${sched.depositPercent ?? 50}%), balance ${money(pr.balance)}`;
           $("f-code").value = state.discount?.code || "None";
           $("f-discount").value = state.discount ? (state.discount.type === "amount" ? `$${state.discount.amount} off` : `${state.discount.percent}% off`) : "None";
+          $("f-loc").value = C.locations[state.loc].request;
           $("f-source").value = [ZS.utm.source, ZS.utm.campaign, ZS.utm.content].filter(Boolean).join(" / ") || "Direct";
 
           state.sending = true;
@@ -651,6 +663,7 @@
           if (saved.date === pendingDate) state.start = saved.start ?? null;
         }
         if (C.packages[params.get("package")]) state.pkg = params.get("package");
+        ZSLocation.mount($("loc-toggle"), (v) => { state.loc = v; renderExperiences(); if (sched.loaded) { renderDates(); if (state.date) renderTimes(); } render(); });
         renderExperiences();
         go(state.pkg ? 2 : 1);
         ZS.track("booking_view", {}, true);

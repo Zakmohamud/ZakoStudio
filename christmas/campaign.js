@@ -12,6 +12,24 @@ window.CAMPAIGN = {
   reschedulePolicy: null,    // e.g. "You can move your session once, up to 48 hours before, at no cost."
   maxCouplesNote: null,      // optional extra line for couples
 
+  // ---- Where the session happens. "home" is only for families already decorated at home. ----
+  locations: {
+    studio: {
+      label: "In our studio",
+      sub: "South Surrey · sets ready",
+      helper: "A fireplace living room, a cozy reading nook and a Christmas kitchen, styled and ready in our South Surrey studio.",
+      where: "In our South Surrey studio",
+      request: "In studio (South Surrey)"
+    },
+    home: {
+      label: "At your home",
+      sub: "Already decorated for Christmas",
+      helper: "Already decorated for Christmas? I’ll photograph your family at home, with your own tree and traditions. Available for homes that are set up for the season.",
+      where: "At your decorated home",
+      request: "At the family's home (already decorated)"
+    }
+  },
+
   // ---- The experiences (prices are fixed; session lengths can be changed in the admin page) ----
   packages: {
     quick: {
@@ -21,6 +39,7 @@ window.CAMPAIGN = {
       images: "10+",
       people: 5,
       line: "Your Christmas card photo, done beautifully. One festive scene and a timeless family portrait you’ll frame for years.",
+      homeLine: "Your Christmas card photo, by your own tree. One festive corner of your home, done beautifully.",
       photo: "/christmas/img/pkg-keepsake",
       alt: "A family of three hugging on a bench beside a white-and-gold Christmas tree"
     },
@@ -31,6 +50,7 @@ window.CAMPAIGN = {
       images: "20+",
       people: 5,
       line: "Most popular. Two scenes, the fireside and the Christmas kitchen, with time for the kids to warm up and simply be themselves.",
+      homeLine: "Most popular. The tree, the couch, the kitchen. Time for the kids to warm up in their own space and simply be themselves.",
       photo: "/christmas/img/pkg-story",
       alt: "A brother and sister sharing cookies and hot chocolate by the fireplace"
     },
@@ -41,6 +61,7 @@ window.CAMPAIGN = {
       images: "40+",
       people: 7,
       line: "Baby’s first Christmas, the grandparents, every set in the studio. The whole story, told properly, with photos you’ll pass down.",
+      homeLine: "Baby’s first Christmas at home, the grandparents, every room you’ve decorated. The whole story, told properly.",
       photo: "/christmas/img/pkg-heirloom-baby",
       focus: "50% 18%",
       alt: "Parents curled around their baby in a Santa suit, kissing his cheeks, seen from above"
@@ -135,3 +156,29 @@ window.CAMPAIGN = {
     dmUrl: `https://ig.me/m/${window.CAMPAIGN.instagram}`
   };
 })();
+
+/* Studio / home toggle shared by the landing and booking pages. */
+window.ZSLocation = {
+  current() {
+    const q = new URLSearchParams(location.search).get("loc");
+    if (q === "home" || q === "studio") return q;
+    try { return sessionStorage.getItem("zs_loc") || "studio"; } catch { return "studio"; }
+  },
+  set(v) { try { sessionStorage.setItem("zs_loc", v); } catch {} },
+  html(active) {
+    const L = window.CAMPAIGN.locations;
+    return `<div class="loc-toggle" role="radiogroup" aria-label="Where would you like your session?">` +
+      ["studio", "home"].map((k) => `<button type="button" role="radio" class="loc-opt" data-loc="${k}" aria-checked="${active === k}">` +
+        `<span class="loc-label">${L[k].label}</span><span class="loc-sub">${L[k].sub}</span></button>`).join("") + `</div>`;
+  },
+  mount(el, onChange) {
+    const draw = (v) => {
+      el.innerHTML = this.html(v);
+      el.querySelectorAll(".loc-opt").forEach((b) => b.addEventListener("click", () => {
+        const next = b.dataset.loc; this.set(next); draw(next); onChange(next);
+        if (window.ZS && ZS.track) ZS.track("location_select", { loc: next });
+      }));
+    };
+    draw(this.current());
+  }
+};
