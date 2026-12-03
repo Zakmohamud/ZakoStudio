@@ -336,7 +336,7 @@
         function renderExperiences() {
           $("exp-options").innerHTML = Object.entries(C.packages).map(([id, p]) => `
             <button type="button" class="exp-option" data-id="${id}" aria-pressed="${state.pkg === id}">
-              <img src="${p.photo}-sm.jpg" alt="" loading="lazy" />
+              <img src="${p.photo}-sm.jpg" alt="" loading="lazy"${p.focus ? ` style="object-position: ${p.focus}"` : ""} />
               <span>
                 <span class="name"><span>${p.name}</span><span class="price">$${p.price}</span></span>
                 <span class="meta">${minutesOf(id)} minutes · ${p.images} edited photographs · up to ${p.people} people</span>
@@ -433,7 +433,7 @@
           const when = day ? `${fmt(day.date, { weekday: "short", month: "short", day: "numeric" })}${state.start !== null ? ` · ${clock(state.start)}` : ""}` : "Not chosen yet";
           $("summary-body").innerHTML = !p
             ? `<p class="s-line">Choose an experience to begin.</p>`
-            : `<img src="${p.photo}-sm.jpg" alt="" />
+            : `<img src="${p.photo}-sm.jpg" alt=""${p.focus ? ` style="object-position: ${p.focus}"` : ""} />
                <div class="s-name">${p.name}</div>
                <p class="s-line">${minutesOf(state.pkg)} minutes · ${p.images} edited photographs · up to ${p.people} people</p>
                <dl class="s-rows">

@@ -41,8 +41,9 @@ window.CAMPAIGN = {
       images: "40+",
       people: 7,
       line: "An extended photographic experience designed to tell a richer, more personal Christmas story.",
-      photo: "/christmas/img/pkg-heirloom",
-      alt: "A family in evening wear smiling together beside the Christmas tree"
+      photo: "/christmas/img/pkg-heirloom-baby",
+      focus: "50% 18%",
+      alt: "Parents curled around their baby in a Santa suit, kissing his cheeks, seen from above"
     }
   }
 };
