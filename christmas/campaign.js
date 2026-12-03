@@ -30,7 +30,7 @@ window.CAMPAIGN = {
       minutes: 30,
       images: "20+",
       people: 5,
-      line: "The one I recommend most. Two scenes, the fireside and the Christmas kitchen, with time for the kids to warm up and simply be themselves.",
+      line: "Most popular. Two scenes, the fireside and the Christmas kitchen, with time for the kids to warm up and simply be themselves.",
       photo: "/christmas/img/pkg-story",
       alt: "A brother and sister sharing cookies and hot chocolate by the fireplace"
     },
