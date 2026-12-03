@@ -3,12 +3,12 @@
 
 window.CAMPAIGN = {
   instagram: "zakostudi0",
-  city: "Vancouver",
+  city: "South Surrey",
   fromPrice: 190,
 
   // ---- Details you haven't confirmed yet. Leave null to show the neutral wording. ----
-  studioArea: null,          // e.g. "Kitsilano, Vancouver" — the exact address is only sent after confirming
-  deliveryTime: null,        // e.g. "within 2 weeks of your session"
+  studioArea: "South Surrey", // e.g. "Kitsilano, Vancouver" — the exact address is only sent after confirming
+  deliveryTime: "within 1–2 days of your session", // e.g. "within 2 weeks of your session"
   reschedulePolicy: null,    // e.g. "You can move your session once, up to 48 hours before, at no cost."
   maxCouplesNote: null,      // optional extra line for couples
 
@@ -20,7 +20,7 @@ window.CAMPAIGN = {
       minutes: 15,
       images: "10+",
       people: 5,
-      line: "A little Christmas magic, beautifully preserved. Perfect for a timeless family portrait or a few meaningful moments together.",
+      line: "Your Christmas card photo, done beautifully. One festive scene and a timeless family portrait you’ll frame for years.",
       photo: "/christmas/img/pkg-keepsake",
       alt: "A family of three hugging on a bench beside a white-and-gold Christmas tree"
     },
@@ -30,7 +30,7 @@ window.CAMPAIGN = {
       minutes: 30,
       images: "20+",
       people: 5,
-      line: "More time to relax, explore and capture the personalities and connections that make your family unique.",
+      line: "The one I recommend most. Two scenes, the fireside and the Christmas kitchen, with time for the kids to warm up and simply be themselves.",
       photo: "/christmas/img/pkg-story",
       alt: "A brother and sister sharing cookies and hot chocolate by the fireplace"
     },
@@ -40,7 +40,7 @@ window.CAMPAIGN = {
       minutes: 60,
       images: "40+",
       people: 7,
-      line: "An extended photographic experience designed to tell a richer, more personal Christmas story.",
+      line: "Baby’s first Christmas, the grandparents, every set in the studio. The whole story, told properly, with photos you’ll pass down.",
       photo: "/christmas/img/pkg-heirloom-baby",
       focus: "50% 18%",
       alt: "Parents curled around their baby in a Santa suit, kissing his cheeks, seen from above"

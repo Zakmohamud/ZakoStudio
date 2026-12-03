@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#F5F0E7" />
     <title>Christmas, as we remember it — The Christmas Collection by Zako Studio</title>
-    <meta name="description" content="Christmas family photography in Vancouver. Storybooks, first Christmases, cocoa by the fire and the traditions that make your family yours. Sessions from $190." />
+    <meta name="description" content="Christmas family photography in a decorated South Surrey studio. Storybooks, first Christmases, cocoa by the fire and the traditions that make your family yours. Sessions from $190." />
     <meta property="og:title" content="Christmas, as we remember it — Zako Studio" />
-    <meta property="og:description" content="The Christmas Collection 2026. Family sessions in Vancouver from $190." />
+    <meta property="og:description" content="The Christmas Collection 2026. Family sessions in South Surrey from $190." />
     <meta property="og:image" content="https://zako-studio.netlify.app/christmas/img/reading-by-the-fire.jpg" />
     <meta property="og:type" content="website" />
     <link rel="icon" type="image/png" href="/images/zako-studio-logo-trim.png" />
@@ -418,7 +418,7 @@
               <span class="hero-dates-label">Upcoming sessions</span>
               <span class="hero-dates-list" id="hero-dates-list">Loading dates…</span>
             </div>
-            <p class="hero-meta">Vancouver · Christmas 2026 · Sessions from $190</p>
+            <p class="hero-meta">South Surrey · Christmas 2026 · Sessions from $190</p>
           </div>
         </div>
         <figure class="hero-photo" style="margin:0">
@@ -526,7 +526,7 @@
           <div class="collection-head">
             <p class="kicker">The Christmas Experiences</p>
             <h2 class="h2" id="col-title">Choose how much of <em>your story</em> to tell.</h2>
-            <p class="lede">Three ways to spend time with us this Christmas. Every session takes place in our decorated studio in Vancouver.</p>
+            <p class="lede">Three ways to spend time with us this Christmas. Every session takes place in our decorated Christmas studio in South Surrey.</p>
           </div>
           <table class="compare" aria-label="The three experiences at a glance">
             <thead><tr><th scope="col"><span class="sr">Detail</span></th><th scope="col">The Keepsake</th><th scope="col">The Story</th><th scope="col">The Heirloom</th></tr></thead>
@@ -535,7 +535,7 @@
           <div class="experiences" id="experience-list"></div>
           <p class="collection-note" id="collection-note">
             Settings and moments are planned with you before your session and depend on its length. Shorter sessions focus on one or two scenes.
-            A reservation fee reserves your time once availability is confirmed; the remaining balance is paid after your session.
+            You don’t pay anything until I’ve confirmed your time. Then a reservation fee holds it, and the rest is paid after your session.
           </p>
         </div>
       </section>
@@ -572,7 +572,7 @@
     </footer>
 
     <div class="sticky-cta" id="sticky-cta" aria-hidden="true">
-      <span><strong>Christmas sessions</strong>Vancouver · from $190</span>
+      <span><strong>Christmas sessions</strong>South Surrey · from $190</span>
       <a class="btn" href="/christmas/book/" data-track="cta_click" tabindex="-1">Reserve</a>
     </div>
 
@@ -614,12 +614,12 @@
           ["Can we bring our baby?", "Absolutely. A baby’s first Christmas is one of our favourite stories to tell. We go at your little one’s pace, with time for feeds and cuddles."],
           ["Can couples book a session?", "Yes. Any of the experiences can be booked by couples, whether that’s cozy and casual or dressed up for the evening." + (C.maxCouplesNote ? " " + C.maxCouplesNote : "")],
           ["Where is the studio located?", C.studioArea
-            ? `Sessions take place at our decorated studio in ${C.studioArea}. The exact address is sent with your confirmation.`
-            : "Sessions take place at our decorated studio in Vancouver. The exact address is sent with your confirmation."],
+            ? `Sessions take place at our decorated Christmas studio in ${C.studioArea}. The exact address is sent with your confirmation. Already decorated for Christmas at home? Ask me about an in-home session.`
+            : "Sessions take place at our decorated studio in South Surrey. The exact address is sent with your confirmation."],
           ["When will we receive our photographs?", C.deliveryTime
             ? `Your edited photographs are delivered ${C.deliveryTime}.`
             : "Your delivery date is confirmed with you when your session is booked."],
-          ["How do we reserve a session?", "Choose your experience, pick an available date and time, and send your request. I’ll confirm availability by email and arrange your reservation fee. Your session is reserved once the reservation fee is received."],
+          ["How do we reserve a session?", "Choose your experience, pick a date and time, and send your request. I’ll reply within a day to confirm your time. Only then do you pay the reservation fee to hold it, and the rest is paid after your session."],
           ["What happens if we need to reschedule?", C.reschedulePolicy
             ? C.reschedulePolicy
             : "Message me as soon as you know and we’ll look at the available dates together. Rescheduling terms are confirmed with you when you book."]
@@ -656,7 +656,7 @@
           if (typeof s.depositPercent !== "number") return;
           document.getElementById("collection-note").textContent =
             `Settings and moments are planned with you before your session and depend on its length; shorter sessions focus on one or two scenes. ` +
-            `A ${s.depositPercent}% reservation fee reserves your time once availability is confirmed.`;
+            `You don’t pay anything until I’ve confirmed your time; then a ${s.depositPercent}% reservation fee holds it.`;
         }).catch(() => {
           datesEl.innerHTML = `<a href="/christmas/book/" data-track="cta_click">See available dates</a>`;
         });
