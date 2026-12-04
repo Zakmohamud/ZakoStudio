@@ -63,7 +63,7 @@ window.CAMPAIGN = {
       line: "Baby’s first Christmas, the grandparents, every set in the studio. The whole story, told properly, with photos you’ll pass down.",
       homeLine: "Baby’s first Christmas at home, the grandparents, every room you’ve decorated. The whole story, told properly.",
       photo: "/christmas/img/pkg-heirloom-baby",
-      focus: "50% 18%",
+      focus: "50% 42%",
       alt: "Parents curled around their baby in a Santa suit, kissing his cheeks, seen from above"
     }
   }
