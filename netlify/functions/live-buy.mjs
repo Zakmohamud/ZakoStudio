@@ -1,7 +1,7 @@
 // Public: POST /api/live-buy { e, k, email } -> { url }  (Square checkout for one photo)
 import { jsonResponse, liveOrdersStore, squareOrdersStore } from "../lib/referrals.mjs";
 import { eventsConfig, eventsObjectUrl } from "../lib/r2.mjs";
-import { eventPrice, eventTitle, fileName, isEventName, keyInEvent, newOrderRef } from "../lib/live.mjs";
+import { addLead, eventPrice, eventTitle, fileName, isEventName, keyInEvent, newOrderRef } from "../lib/live.mjs";
 import { createPaymentLink, squareEnabled } from "../lib/square.mjs";
 
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
@@ -23,7 +23,7 @@ export default async function handler(request) {
   const ref = newOrderRef();
   const origin = process.env.URL || new URL(request.url).origin;
   const price = await eventPrice(event);
-  if (price === 0) return jsonResponse(400, { message: "This photo is free. Just tap Download." });
+  if (price === 0) return jsonResponse(400, { message: "This photo is free. Please refresh the page." });
   let link;
   try {
     link = await createPaymentLink({
@@ -40,5 +40,6 @@ export default async function handler(request) {
   const now = new Date().toISOString();
   await (await liveOrdersStore()).setJSON(ref, { ref, event, key, email, price, squareOrderId: link.orderId, paymentLinkId: link.id, createdAt: now });
   await (await squareOrdersStore()).setJSON(link.orderId, { kind: "live", ref, createdAt: now });
+  await addLead({ event, email, key, kind: "paid checkout" });
   return jsonResponse(200, { url: link.url, ref });
 }

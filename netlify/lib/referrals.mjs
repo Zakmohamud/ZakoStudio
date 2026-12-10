@@ -144,6 +144,7 @@ export const squareOrdersStore = () => openStore("square-orders");
 export const liveOrdersStore = () => openStore("live-orders");
 export const livePreviewsStore = () => openStore("live-previews");
 export const liveSettingsStore = () => openStore("live-settings");
+export const liveLeadsStore = () => openStore("live-leads");
 
 // Every schedule entry: { id, date, start, end, kind: "session" | "block", label }
 export async function readSchedule() {
