@@ -17,7 +17,7 @@ export default async function handler(request) {
   if (!squareEnabled()) return jsonResponse(503, { message: "Checkout isn't available right now." });
   const cfg = eventsConfig();
   if (!cfg.enabled) return jsonResponse(503, { message: "Live events are not set up yet." });
-  const head = await fetch(eventsObjectUrl(key, { cfg, expires: 60 }), { method: "HEAD" });
+  const head = await fetch(eventsObjectUrl(key, { cfg, expires: 60 }), { headers: { range: "bytes=0-0" } });
   if (!head.ok) return jsonResponse(404, { message: "That photo isn't available." });
 
   const ref = newOrderRef();
