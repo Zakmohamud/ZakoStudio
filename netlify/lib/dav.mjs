@@ -7,6 +7,7 @@ export const FOLDER_MARKER = ".folder";
 // "/dav/test/DSC01.JPG" -> { key: "test/DSC01.JPG", isDirPath:false }. Returns null for anything unsafe.
 export function pathToKey(pathname) {
   let p = decodeURIComponent(pathname);
+  if (p.startsWith("/.netlify/functions/dav")) p = DAV_BASE + p.slice("/.netlify/functions/dav".length);
   if (!p.startsWith(DAV_BASE)) return null;
   p = p.slice(DAV_BASE.length);
   const isDirPath = p === "" || p.endsWith("/");

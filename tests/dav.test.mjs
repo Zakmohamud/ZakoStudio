@@ -36,3 +36,8 @@ test("list parsing returns sub-folders", () => {
   const r = parseList("<ListBucketResult><CommonPrefixes><Prefix>test/</Prefix></CommonPrefixes><Contents><Key>a.jpg</Key><Size>3</Size><LastModified>2026-12-10T00:00:00Z</LastModified></Contents></ListBucketResult>");
   assert.deepEqual(r.folders, ["test/"]); assert.equal(r.items[0].key, "a.jpg");
 });
+
+test("function paths map the same as /dav paths", () => {
+  assert.equal(pathToKey("/.netlify/functions/dav/test/a.jpg").key, "test/a.jpg");
+  assert.equal(pathToKey("/.netlify/functions/dav").key, "");
+});
