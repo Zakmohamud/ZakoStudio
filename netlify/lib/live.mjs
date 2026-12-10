@@ -1,0 +1,32 @@
+// Live events: photos the phone uploads during an event, shown to guests as watermarked previews,
+// sold one at a time through Square, with the full-size file unlocked after payment.
+import { randomBytes } from "node:crypto";
+
+export const isEventName = (s) => typeof s === "string" && /^[a-z0-9][a-z0-9-]{0,40}$/.test(s);
+export const eventTitle = (e) => e === "test" ? "Live test" : e.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+
+// A photo key belongs to an event when it sits in that event's folder (the "test" event shows everything).
+export function keyInEvent(event, key) {
+  if (typeof key !== "string" || key.length > 300 || key.includes("..")) return false;
+  if (!/\.(jpe?g|png|heic|heif|webp)$/i.test(key)) return false;
+  if (key.split("/").some((p) => !p || p.startsWith("_") || p.startsWith("."))) return false;
+  return event === "test" ? true : key.startsWith(`${event}/`);
+}
+
+export function photoPrice() {
+  const n = Number(String(process.env.LIVE_PHOTO_PRICE || "").trim());
+  return n > 0 && n < 1000 ? Math.round(n * 100) / 100 : 10;
+}
+
+export const newOrderRef = () => randomBytes(18).toString("base64url");
+export const isOrderRef = (s) => typeof s === "string" && /^[A-Za-z0-9_-]{20,40}$/.test(s);
+
+export const fileName = (key) => key.split("/").pop();
+
+// Original photo in, small watermarked JPEG out. No location or camera data is kept.
+export async function makePreview(input, { long = 1400 } = {}) {
+  const sharp = (await import("sharp")).default;
+  const resized = await sharp(input, { failOn: "none" }).rotate().resize({ width: long, height: long, fit: "inside", withoutEnlargement: true }).toBuffer({ resolveWithObject: true });
+  const { WATERMARK_TILE } = await import("./watermark-tile.mjs");
+  return sharp(resized.data).composite([{ input: WATERMARK_TILE, tile: true, gravity: "northwest" }]).jpeg({ quality: 78, mozjpeg: true }).toBuffer();
+}

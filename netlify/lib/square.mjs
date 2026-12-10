@@ -88,6 +88,13 @@ export async function getPayment(id) {
   return payment;
 }
 
+// Looks an order up with Square. Paid when its state is COMPLETED or a tender has been recorded.
+export async function getOrder(id) {
+  const { order } = await call("GET", `/v2/orders/${encodeURIComponent(id)}`);
+  return order;
+}
+export const orderPaid = (order) => Boolean(order && (order.state === "COMPLETED" || (order.tenders || []).length));
+
 export async function deletePaymentLink(id) {
   try { await call("DELETE", `/v2/online-checkout/payment-links/${encodeURIComponent(id)}`); } catch { /* already gone or paid */ }
 }

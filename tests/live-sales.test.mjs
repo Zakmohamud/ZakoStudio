@@ -1,0 +1,33 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { keyInEvent, isOrderRef, newOrderRef, photoPrice, eventTitle } from "../netlify/lib/live.mjs";
+import { orderPaid } from "../netlify/lib/square.mjs";
+
+test("photo keys must sit inside the event and be images", () => {
+  assert.equal(keyInEvent("wedding-a", "wedding-a/DSC1.JPG"), true);
+  assert.equal(keyInEvent("wedding-a", "other/DSC1.jpg"), false);
+  assert.equal(keyInEvent("wedding-a", "wedding-a/clip.mp4"), false);
+  assert.equal(keyInEvent("wedding-a", "wedding-a/../x.jpg"), false);
+  assert.equal(keyInEvent("wedding-a", "wedding-a/_previews/x.jpg"), false);
+  assert.equal(keyInEvent("test", "anything/x.jpg"), true);
+});
+
+test("order refs are random and checked", () => {
+  const r = newOrderRef();
+  assert.ok(isOrderRef(r)); assert.notEqual(r, newOrderRef());
+  assert.equal(isOrderRef("../../etc"), false);
+});
+
+test("price defaults to $10 and reads the env", () => {
+  delete process.env.LIVE_PHOTO_PRICE; assert.equal(photoPrice(), 10);
+  process.env.LIVE_PHOTO_PRICE = "7.5"; assert.equal(photoPrice(), 7.5);
+  process.env.LIVE_PHOTO_PRICE = "abc"; assert.equal(photoPrice(), 10);
+  delete process.env.LIVE_PHOTO_PRICE;
+});
+
+test("square order paid check", () => {
+  assert.equal(orderPaid({ state: "OPEN" }), false);
+  assert.equal(orderPaid({ state: "COMPLETED" }), true);
+  assert.equal(orderPaid({ state: "OPEN", tenders: [{ id: "t" }] }), true);
+  assert.equal(eventTitle("winter-market"), "Winter Market");
+});
