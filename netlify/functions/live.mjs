@@ -2,7 +2,7 @@
 // Lists an event's photos, newest first. Only watermarked previews are handed out; originals stay private.
 import { jsonResponse } from "../lib/referrals.mjs";
 import { eventsConfig, listEventPhotos } from "../lib/r2.mjs";
-import { eventTitle, isEventName, photoPrice } from "../lib/live.mjs";
+import { eventPrice, eventTitle, isEventName } from "../lib/live.mjs";
 
 export { isEventName };
 
@@ -20,7 +20,7 @@ export default async function handler(request) {
     key: x.key, name: x.key.split("/").pop(), modified: x.modified,
     src: `/api/live-photo?e=${encodeURIComponent(event)}&k=${encodeURIComponent(x.key)}`
   }));
-  return new Response(JSON.stringify({ event, title: eventTitle(event), price: photoPrice(), currency: "CAD", count: items.length, photos, checkedAt: new Date().toISOString() }), {
+  return new Response(JSON.stringify({ event, title: eventTitle(event), price: await eventPrice(event), currency: "CAD", count: items.length, photos, checkedAt: new Date().toISOString() }), {
     status: 200, headers: { "content-type": "application/json", "cache-control": "no-store", "x-robots-tag": "noindex" }
   });
 }

@@ -1,6 +1,7 @@
 // Live events: photos the phone uploads during an event, shown to guests as watermarked previews,
 // sold one at a time through Square, with the full-size file unlocked after payment.
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { liveSettingsStore } from "./referrals.mjs";
 
 export const isEventName = (s) => typeof s === "string" && /^[a-z0-9][a-z0-9-]{0,40}$/.test(s);
 export const eventTitle = (e) => e === "test" ? "Live test" : e.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
@@ -16,6 +17,32 @@ export function keyInEvent(event, key) {
 export function photoPrice() {
   const n = Number(String(process.env.LIVE_PHOTO_PRICE || "").trim());
   return n > 0 && n < 1000 ? Math.round(n * 100) / 100 : 10;
+}
+
+export function cleanPrice(v) {
+  const n = Number(String(v ?? "").trim());
+  return Number.isFinite(n) && n >= 0 && n < 1000 ? Math.round(n * 100) / 100 : null;
+}
+
+// Each event can have its own price (0 = free downloads); otherwise the default.
+export async function eventPrice(event) {
+  try {
+    const s = await (await liveSettingsStore()).get(event, { type: "json" });
+    const p = cleanPrice(s?.price);
+    if (p !== null) return p;
+  } catch (e) { console.error("Live settings read failed", e); }
+  return photoPrice();
+}
+
+export async function setEventPrice(event, price) {
+  await (await liveSettingsStore()).setJSON(event, { price, updatedAt: new Date().toISOString() });
+}
+
+export function passwordOk(given) {
+  const want = String(process.env.LIVE_UPLOAD_PASSWORD || "").trim();
+  if (!want || typeof given !== "string") return false;
+  const a = createHash("sha256").update(given).digest(), b = createHash("sha256").update(want).digest();
+  return timingSafeEqual(a, b);
 }
 
 export const newOrderRef = () => randomBytes(18).toString("base64url");
