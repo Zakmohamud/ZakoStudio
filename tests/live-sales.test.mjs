@@ -40,3 +40,13 @@ test("an unset event price is not free", async () => {
   assert.equal(cleanPrice(0), 0);
   assert.equal(cleanPrice("12.5"), 12.5);
 });
+
+test("the permanent link picks the folder with the newest photo", async () => {
+  const { newestEvent } = await import("../netlify/functions/live-now.mjs");
+  assert.deepEqual(newestEvent([
+    { key: "winter-market/a.jpg", modified: "2026-12-10T01:00:00Z" },
+    { key: "event-photos/b.jpg", modified: "2026-12-10T03:00:00Z" },
+    { key: "loose.jpg", modified: "2026-12-10T05:00:00Z" }
+  ]), { event: "event-photos", modified: "2026-12-10T03:00:00Z" });
+  assert.equal(newestEvent([]), null);
+});

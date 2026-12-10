@@ -85,7 +85,8 @@
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
 <script>
   const params = new URLSearchParams(location.search);
-  const ev = (params.get("e") || location.pathname.split("/")[2] || "test").toLowerCase();
+  let ev = (params.get("e") || location.pathname.split("/")[2] || "test").toLowerCase();
+  const permanent = ev === "now";
   const $ = (id) => document.getElementById(id);
   const grid = $("grid"), shown = new Map();
   let first = true, current = null, price = 10, latest = null;
@@ -159,7 +160,18 @@
     } catch (e) { $("dot").classList.add("off"); $("status").textContent = "Reconnecting…"; }
     setTimeout(poll, document.hidden ? 15000 : 4000);
   }
-  poll();
+  // /live/now: the permanent QR code. Opens whichever event the phone uploaded to most recently.
+  async function start() {
+    if (permanent) {
+      try {
+        const d = await (await fetch("/api/live-now", { cache: "no-store" })).json();
+        if (d.event) { ev = d.event; if (params.get("qr") !== "1") history.replaceState(null, "", `/live/${ev}${location.search}`); }
+      } catch {}
+    }
+    poll();
+    if (params.get("qr") === "1") showQr();
+  }
+  start();
 
   // Back from Square checkout: wait for the payment, then offer the download.
   const order = params.get("order");
@@ -182,11 +194,10 @@
 
   // ?qr=1 shows a big QR code for this album (for an iPad or a printed sign).
   function showQr() {
-    const url = `${location.origin}/live/${ev}`;
+    const url = `${location.origin}/live/${permanent ? "now" : ev}`;
     const make = () => { if (!window.qrcode) return setTimeout(make, 200); const q = qrcode(0, "M"); q.addData(url); q.make(); $("qrimg").src = q.createDataURL(12, 2); $("qrurl").textContent = url.replace(/^https:\/\//, ""); $("qr").classList.add("open"); };
     make();
   }
-  if (params.get("qr") === "1") showQr();
   $("qr").onclick = () => $("qr").classList.remove("open");
 </script>
 </body>
