@@ -4,19 +4,6 @@
 [functions]
   directory = "netlify/functions"
 
-# Live events upload door (WebDAV for FolderSync): send every method on /dav to the function.
-[[redirects]]
-  from = "/dav/*"
-  to = "/.netlify/functions/dav/:splat"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/dav"
-  to = "/.netlify/functions/dav"
-  status = 200
-  force = true
-
 [[redirects]]
   from = "/api/*"
   to = "/.netlify/functions/:splat"
