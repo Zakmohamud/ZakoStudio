@@ -31,3 +31,12 @@ test("square order paid check", () => {
   assert.equal(orderPaid({ state: "OPEN", tenders: [{ id: "t" }] }), true);
   assert.equal(eventTitle("winter-market"), "Winter Market");
 });
+
+test("an unset event price is not free", async () => {
+  const { cleanPrice } = await import("../netlify/lib/live.mjs");
+  assert.equal(cleanPrice(undefined), null);
+  assert.equal(cleanPrice(""), null);
+  assert.equal(cleanPrice("0"), 0);
+  assert.equal(cleanPrice(0), 0);
+  assert.equal(cleanPrice("12.5"), 12.5);
+});
