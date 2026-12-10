@@ -75,8 +75,8 @@ export function eventsObjectUrl(key, { expires = 3600, cfg = eventsConfig() } = 
   return presign({ method: "GET", host: evHost(cfg), path: `/${enc(cfg.bucket)}/${encPath(key)}`, accessKey: cfg.id, secretKey: cfg.secret, expires });
 }
 
-export function eventsListUrl(prefix, { token, cfg = eventsConfig(), now } = {}) {
-  const extraQuery = { "list-type": "2", prefix, "max-keys": "1000", ...(token ? { "continuation-token": token } : {}) };
+export function eventsListUrl(prefix, { token, cfg = eventsConfig(), now, delimiter } = {}) {
+  const extraQuery = { "list-type": "2", prefix, "max-keys": "1000", ...(delimiter ? { delimiter } : {}), ...(token ? { "continuation-token": token } : {}) };
   return presign({ method: "GET", host: evHost(cfg), path: `/${enc(cfg.bucket)}`, accessKey: cfg.id, secretKey: cfg.secret, expires: 120, extraQuery, now });
 }
 
@@ -87,9 +87,10 @@ export function parseList(xml) {
     size: Number((c.match(/<Size>(\d+)<\/Size>/) || [])[1] || 0),
     modified: (c.match(/<LastModified>([^<]+)<\/LastModified>/) || [])[1] || ""
   })).filter((x) => x.key);
+  const folders = [...xml.matchAll(/<CommonPrefixes>\s*<Prefix>([\s\S]*?)<\/Prefix>/g)].map(([, p]) => p.replace(/&amp;/g, "&"));
   const truncated = /<IsTruncated>true<\/IsTruncated>/.test(xml);
   const next = truncated ? (xml.match(/<NextContinuationToken>([^<]+)<\/NextContinuationToken>/) || [])[1] : null;
-  return { items, next };
+  return { items, folders, next };
 }
 
 // The "test" event shows every photo in the events bucket, wherever the phone put it, for phone tests.
@@ -106,4 +107,23 @@ export async function listEventPhotos(event, cfg = eventsConfig()) {
     token = next;
   }
   return out.filter((x) => /\.(jpe?g|png|heic|heif|webp)$/i.test(x.key) && x.size > 0);
+}
+
+export function eventsPutUrl(key, { cfg = eventsConfig() } = {}) {
+  return presign({ method: "PUT", host: evHost(cfg), path: `/${enc(cfg.bucket)}/${encPath(key)}`, accessKey: cfg.id, secretKey: cfg.secret, expires: 300 });
+}
+
+// One folder level: files and sub-folders directly under `prefix` ("" for the top of the bucket).
+export async function listEventsLevel(prefix, cfg = eventsConfig()) {
+  const items = [], folders = [];
+  let token = null;
+  for (let page = 0; page < 10; page++) {
+    const res = await fetch(eventsListUrl(prefix, { token, cfg, delimiter: "/" }));
+    if (!res.ok) throw new Error(`R2 list failed (${res.status})`);
+    const r = parseList(await res.text());
+    items.push(...r.items); folders.push(...r.folders);
+    if (!r.next) break;
+    token = r.next;
+  }
+  return { items, folders };
 }
