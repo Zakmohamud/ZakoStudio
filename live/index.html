@@ -234,6 +234,7 @@
       const r = await fetch(free ? "/api/live-free" : "/api/live-buy", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ e: ev, keys: [...selected], email, consent: $("consent").checked }) });
       const d = await r.json();
       if (!r.ok) throw new Error(d.message || "Something went wrong.");
+      try { sessionStorage.setItem("zakoAuto", d.ref); } catch {}
       if (free) location.href = `/live/${ev}?order=${encodeURIComponent(d.ref)}`;
       else location.href = d.url;
     } catch (e) { $("err").textContent = e.message; $("go").disabled = false; $("go").textContent = free ? "Get my photos" : "Pay & download"; }
@@ -282,10 +283,23 @@
       try {
         const d = await (await fetch(`/api/live-order?o=${encodeURIComponent(ref)}`, { cache: "no-store" })).json();
         if (d.paid) {
-          $("doneTitle").textContent = d.photos.length > 1 ? "Your photos are ready" : "Your photo is ready";
-          $("doneText").textContent = "Tap each one to download it. We've also emailed you this page.";
+          const many = d.photos.length > 1;
           $("dl").innerHTML = "";
           d.photos.forEach((p) => { const a = document.createElement("a"); a.href = p.download; a.innerHTML = `<img alt="" src="${p.preview}" />Download`; $("dl").appendChild(a); });
+          let auto = false;
+          try { auto = sessionStorage.getItem("zakoAuto") === ref; sessionStorage.removeItem("zakoAuto"); } catch {}
+          if (auto) {
+            // Straight back from checkout: download now, keep the page about thanks, tips and booking.
+            $("doneTitle").textContent = "Thank you!";
+            $("doneText").innerHTML = `Your ${many ? "photos are" : "photo is"} downloading now. We've also emailed you a link to keep. <a href="#" id="showDl" style="color:var(--forest)">Download didn't start?</a>`;
+            $("dl").hidden = true;
+            $("showDl").onclick = (e) => { e.preventDefault(); $("dl").hidden = false; };
+            d.photos.forEach((p, i) => setTimeout(() => { const f = document.createElement("iframe"); f.style.display = "none"; f.src = p.download; document.body.appendChild(f); }, i * 1500));
+          } else {
+            $("doneTitle").textContent = many ? "Your photos are ready" : "Your photo is ready";
+            $("doneText").textContent = "Tap each one to download it.";
+            $("dl").hidden = false;
+          }
           $("tipBox").hidden = !d.free; $("bookBox").hidden = false;
           $("tipBox").dataset.ref = ref;
           return;
