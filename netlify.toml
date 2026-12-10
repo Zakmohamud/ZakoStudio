@@ -3,6 +3,7 @@
 
 [functions]
   directory = "netlify/functions"
+  external_node_modules = ["sharp"]
 
 [[redirects]]
   from = "/api/*"

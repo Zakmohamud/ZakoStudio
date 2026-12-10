@@ -2,76 +2,176 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="robots" content="noindex" />
-<title>Live event — Zako Studio</title>
+<title>Live photos · Zako Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet" />
 <style>
-  :root { --paper:#f4f0ea; --ink:#1f1d1a; --soft:#6b645c; --forest:#2b3a30; --cranberry:#8a2232; }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--paper); color:var(--ink); font-family:Jost,system-ui,sans-serif; }
-  header { padding:28px 20px 8px; text-align:center; }
-  .brand { font-family:"Cormorant Garamond",serif; font-size:26px; }
-  h1 { font-family:"Cormorant Garamond",serif; font-weight:500; font-size:clamp(30px,6vw,46px); margin:10px 0 4px; }
-  .status { color:var(--soft); font-size:14px; display:flex; gap:8px; justify-content:center; align-items:center; }
-  .dot { width:8px; height:8px; border-radius:50%; background:#3a9d5d; box-shadow:0 0 0 0 rgba(58,157,93,.6); animation:pulse 2s infinite; }
+  :root { --paper:#f4f0ea; --card:#fbf8f2; --ink:#1f1d1a; --soft:#6b645c; --forest:#243b2e; --cranberry:#812e2b; --gold:#ad9361; --line:#e2d9c8; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; background:var(--paper); color:var(--ink); font-family:Jost,system-ui,sans-serif; -webkit-tap-highlight-color:transparent; }
+  header { padding:26px 18px 6px; text-align:center; }
+  .brand { font-family:"Cormorant Garamond",serif; font-size:24px; }
+  h1 { font-family:"Cormorant Garamond",serif; font-weight:500; font-size:clamp(30px,6vw,46px); margin:8px 0 4px; }
+  .sub { color:var(--soft); font-size:15px; margin:0 auto; max-width:34em; }
+  .status { color:var(--soft); font-size:13px; display:flex; gap:8px; justify-content:center; align-items:center; margin-top:10px; }
+  .dot { width:8px; height:8px; border-radius:50%; background:#3a9d5d; animation:pulse 2s infinite; }
   .dot.off { background:#b33; animation:none; }
-  @keyframes pulse { 70% { box-shadow:0 0 0 8px rgba(58,157,93,0); } 100% { box-shadow:0 0 0 0 rgba(58,157,93,0); } }
-  main { padding:16px; max-width:1400px; margin:0 auto; }
+  @keyframes pulse { 0% { box-shadow:0 0 0 0 rgba(58,157,93,.55); } 70% { box-shadow:0 0 0 8px rgba(58,157,93,0); } 100% { box-shadow:0 0 0 0 rgba(58,157,93,0); } }
+  main { padding:14px; max-width:1400px; margin:0 auto 60px; }
   .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; }
-  @media (min-width:760px) { .grid { grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:12px; } }
-  .ph { position:relative; aspect-ratio:2/3; background:#e6e0d7; overflow:hidden; }
-  .ph img { width:100%; height:100%; object-fit:cover; display:block; opacity:0; transition:opacity .5s ease; }
+  @media (min-width:760px) { .grid { grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:12px; } }
+  .ph { position:relative; aspect-ratio:2/3; background:#e6e0d7; overflow:hidden; border:0; padding:0; cursor:pointer; display:block; width:100%; }
+  .ph img { width:100%; height:100%; object-fit:cover; display:block; opacity:0; transition:opacity .5s ease; -webkit-user-drag:none; user-select:none; -webkit-touch-callout:none; }
   .ph img.in { opacity:1; }
   .ph .new { position:absolute; top:8px; left:8px; background:var(--cranberry); color:#fff; font-size:11px; letter-spacing:.12em; text-transform:uppercase; padding:3px 7px; }
   .empty { text-align:center; color:var(--soft); padding:60px 20px; }
-  .test { text-align:center; font-size:12px; color:var(--soft); margin-top:6px; }
+  /* Photo sheet */
+  .sheet { position:fixed; inset:0; background:rgba(20,18,16,.92); display:none; flex-direction:column; z-index:10; }
+  .sheet.open { display:flex; }
+  .sheet .pic { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; padding:52px 12px 8px; }
+  .sheet .pic img { max-width:100%; max-height:100%; object-fit:contain; -webkit-user-drag:none; user-select:none; -webkit-touch-callout:none; }
+  .close { position:absolute; top:10px; right:12px; background:none; border:0; color:#fff; font-size:32px; line-height:1; padding:8px 12px; cursor:pointer; }
+  .panel { background:var(--card); padding:18px 18px calc(18px + env(safe-area-inset-bottom)); }
+  .panel .row { max-width:520px; margin:0 auto; }
+  .price { font-family:"Cormorant Garamond",serif; font-size:28px; }
+  .price small { font-family:Jost,sans-serif; font-size:13px; color:var(--soft); margin-left:6px; }
+  .panel p { margin:4px 0 12px; color:var(--soft); font-size:14px; }
+  .panel input { width:100%; font:inherit; font-size:16px; padding:13px 14px; border:1px solid var(--line); background:#fff; margin-bottom:10px; }
+  .btn { width:100%; font:inherit; font-size:14px; letter-spacing:.14em; text-transform:uppercase; background:var(--forest); color:#fff; border:0; padding:15px 18px; cursor:pointer; text-decoration:none; display:block; text-align:center; }
+  .btn[disabled] { opacity:.6; }
+  .err { color:var(--cranberry); font-size:14px; min-height:1.2em; margin-top:8px; }
+  /* Paid banner */
+  .paid { max-width:560px; margin:10px auto 0; background:var(--card); border:1px solid var(--line); padding:18px; text-align:center; display:none; }
+  .paid.show { display:block; }
+  .paid h2 { font-family:"Cormorant Garamond",serif; font-weight:500; font-size:28px; margin:0 0 6px; }
+  /* QR display for the iPad */
+  .qr { position:fixed; inset:0; background:var(--paper); z-index:20; display:none; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px; }
+  .qr.open { display:flex; }
+  .qr .code { background:#fff; padding:18px; margin:18px 0; }
+  .qr .code img { display:block; width:min(70vw,60vh); height:auto; image-rendering:pixelated; }
+  .qr h2 { font-family:"Cormorant Garamond",serif; font-weight:500; font-size:clamp(34px,6vw,56px); margin:0; }
+  .qr p { color:var(--soft); font-size:18px; margin:6px 0 0; }
 </style>
 </head>
 <body>
 <header>
   <div class="brand">Zako Studio</div>
-  <h1 id="title">Live event</h1>
+  <h1 id="title">Live photos</h1>
+  <p class="sub">Photos appear here as they're taken. Tap one to buy it and download the full-size photo, without the watermark.</p>
   <div class="status"><span class="dot" id="dot"></span><span id="status">Connecting…</span></div>
-  <div class="test">Test page · photos appear here automatically as they're taken</div>
 </header>
+<div class="paid" id="paid"><h2 id="paidTitle">Checking your payment…</h2><p class="sub" id="paidText">This only takes a moment.</p><a class="btn" id="paidBtn" style="display:none;margin-top:14px">Download your photo</a></div>
 <main>
   <div class="grid" id="grid"></div>
   <div class="empty" id="empty" hidden>No photos yet. They'll show up here as soon as they're taken.</div>
 </main>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Photo">
+  <button class="close" id="close" aria-label="Close">×</button>
+  <div class="pic"><img id="big" alt="" /></div>
+  <div class="panel"><div class="row">
+    <div class="price" id="price"></div>
+    <p>Full size, no watermark. We'll also email you the download link.</p>
+    <input type="email" id="email" placeholder="Your email" autocomplete="email" inputmode="email" />
+    <button class="btn" id="buy">Buy this photo</button>
+    <div class="err" id="err"></div>
+  </div></div>
+</div>
+
+<div class="qr" id="qr"><h2>Find your photos</h2><p>Scan with your phone camera</p><div class="code"><img id="qrimg" alt="QR code" /></div><p id="qrurl"></p></div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
 <script>
-  const ev = (new URLSearchParams(location.search).get("e") || location.pathname.split("/")[2] || "test").toLowerCase();
-  document.getElementById("title").textContent = ev === "test" ? "Live test" : ev.replace(/-/g, " ");
-  const grid = document.getElementById("grid"), empty = document.getElementById("empty");
-  const statusEl = document.getElementById("status"), dot = document.getElementById("dot");
-  const shown = new Map(); let first = true, lastNew = null, latest = null;
-  const ago = (t) => { const s = Math.max(0, Math.round((Date.now() - t) / 1000)); return s < 60 ? `${s}s ago` : `${Math.round(s/60)} min ago`; };
+  const params = new URLSearchParams(location.search);
+  const ev = (params.get("e") || location.pathname.split("/")[2] || "test").toLowerCase();
+  const $ = (id) => document.getElementById(id);
+  const grid = $("grid"), shown = new Map();
+  let first = true, current = null, price = 10, latest = null;
+  try { $("email").value = localStorage.getItem("zakoEmail") || ""; } catch {}
+  const money = (n) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
+  const ago = (t) => { const s = Math.max(0, Math.round((Date.now() - t) / 1000)); return s < 60 ? `${s}s ago` : s < 3600 ? `${Math.round(s/60)} min ago` : `${Math.round(s/3600)} h ago`; };
+  document.addEventListener("contextmenu", (e) => { if (e.target.tagName === "IMG") e.preventDefault(); });
+
+  function open(p) {
+    current = p; $("big").src = p.src; $("price").innerHTML = `${money(price)}<small>CAD</small>`;
+    $("err").textContent = ""; $("buy").disabled = false; $("buy").textContent = "Buy this photo";
+    $("sheet").classList.add("open"); document.body.style.overflow = "hidden";
+  }
+  function closeSheet() { $("sheet").classList.remove("open"); document.body.style.overflow = ""; current = null; }
+  $("close").onclick = closeSheet;
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeSheet(); $("qr").classList.remove("open"); } });
+
+  $("buy").onclick = async () => {
+    const email = $("email").value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { $("err").textContent = "Please enter your email so we can send you your photo."; $("email").focus(); return; }
+    try { localStorage.setItem("zakoEmail", email); } catch {}
+    $("buy").disabled = true; $("buy").textContent = "Opening checkout…"; $("err").textContent = "";
+    try {
+      const r = await fetch("/api/live-buy", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ e: ev, k: current.key, email }) });
+      const d = await r.json();
+      if (!r.ok || !d.url) throw new Error(d.message || "Checkout couldn't start.");
+      location.href = d.url;
+    } catch (e) { $("err").textContent = e.message; $("buy").disabled = false; $("buy").textContent = "Buy this photo"; }
+  };
+
   function render(photos) {
     photos.slice().reverse().forEach((p) => {
-      if (shown.has(p.key)) { shown.get(p.key).dataset.src = p.src; return; }
-      const box = document.createElement("div"); box.className = "ph";
-      const img = new Image(); img.alt = ""; img.loading = "lazy"; img.decoding = "async";
+      if (shown.has(p.key)) return;
+      const box = document.createElement("button"); box.className = "ph"; box.type = "button"; box.setAttribute("aria-label", "View photo");
+      const img = new Image(); img.alt = ""; img.loading = "lazy"; img.decoding = "async"; img.draggable = false;
       img.onload = () => img.classList.add("in"); img.src = p.src;
-      box.appendChild(img);
-      if (!first) { const b = document.createElement("span"); b.className = "new"; b.textContent = "New"; box.appendChild(b); setTimeout(() => b.remove(), 15000); lastNew = Date.now(); }
+      box.appendChild(img); box.onclick = () => open(p);
+      if (!first) { const b = document.createElement("span"); b.className = "new"; b.textContent = "New"; box.appendChild(b); setTimeout(() => b.remove(), 20000); }
       grid.prepend(box); shown.set(p.key, box);
     });
-    empty.hidden = photos.length > 0;
+    $("empty").hidden = photos.length > 0;
     if (photos[0]) latest = Date.parse(photos[0].modified);
     first = false;
   }
+
   async function poll() {
     try {
       const r = await fetch(`/api/live?e=${encodeURIComponent(ev)}`, { cache: "no-store" });
       const d = await r.json();
       if (!r.ok) throw new Error(d.message || r.status);
-      render(d.photos); dot.classList.remove("off");
-      statusEl.textContent = `Live · ${d.count} photo${d.count === 1 ? "" : "s"}` + (latest ? ` · last one ${ago(latest)}` : "");
-    } catch (e) { dot.classList.add("off"); statusEl.textContent = "Reconnecting… " + (e.message || ""); }
+      if (d.title) { $("title").textContent = d.title; document.title = `${d.title} · Zako Studio`; }
+      if (d.price) price = d.price;
+      render(d.photos); $("dot").classList.remove("off");
+      $("status").textContent = `Live · ${d.count} photo${d.count === 1 ? "" : "s"}` + (latest ? ` · newest ${ago(latest)}` : "");
+    } catch (e) { $("dot").classList.add("off"); $("status").textContent = "Reconnecting…"; }
     setTimeout(poll, document.hidden ? 15000 : 4000);
   }
   poll();
+
+  // Back from Square checkout: wait for the payment, then offer the download.
+  const order = params.get("order");
+  if (order) {
+    $("paid").classList.add("show"); let tries = 0;
+    const check = async () => {
+      try {
+        const d = await (await fetch(`/api/live-order?o=${encodeURIComponent(order)}`, { cache: "no-store" })).json();
+        if (d.paid) {
+          $("paidTitle").textContent = "Thank you! Your photo is ready.";
+          $("paidText").textContent = "We've also emailed you the download link.";
+          $("paidBtn").href = d.download; $("paidBtn").style.display = "block"; return;
+        }
+      } catch {}
+      if (++tries < 40) setTimeout(check, 3000);
+      else { $("paidTitle").textContent = "Still waiting for the payment"; $("paidText").textContent = "If you paid, your download link will arrive by email shortly."; }
+    };
+    check();
+  }
+
+  // ?qr=1 shows a big QR code for this album (for an iPad or a printed sign).
+  function showQr() {
+    const url = `${location.origin}/live/${ev}`;
+    const make = () => { if (!window.qrcode) return setTimeout(make, 200); const q = qrcode(0, "M"); q.addData(url); q.make(); $("qrimg").src = q.createDataURL(12, 2); $("qrurl").textContent = url.replace(/^https:\/\//, ""); $("qr").classList.add("open"); };
+    make();
+  }
+  if (params.get("qr") === "1") showQr();
+  $("qr").onclick = () => $("qr").classList.remove("open");
 </script>
 </body>
 </html>

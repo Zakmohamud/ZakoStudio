@@ -71,8 +71,9 @@ export function eventsConfig() {
 
 const evHost = (c) => `${c.account}.r2.cloudflarestorage.com`;
 
-export function eventsObjectUrl(key, { expires = 3600, cfg = eventsConfig() } = {}) {
-  return presign({ method: "GET", host: evHost(cfg), path: `/${enc(cfg.bucket)}/${encPath(key)}`, accessKey: cfg.id, secretKey: cfg.secret, expires });
+export function eventsObjectUrl(key, { expires = 3600, cfg = eventsConfig(), downloadName } = {}) {
+  const extraQuery = downloadName ? { "response-content-disposition": `attachment; filename="${downloadName.replace(/"/g, "")}"` } : {};
+  return presign({ method: "GET", host: evHost(cfg), path: `/${enc(cfg.bucket)}/${encPath(key)}`, accessKey: cfg.id, secretKey: cfg.secret, expires, extraQuery });
 }
 
 export function eventsListUrl(prefix, { token, cfg = eventsConfig(), now, delimiter } = {}) {
@@ -106,7 +107,7 @@ export async function listEventPhotos(event, cfg = eventsConfig()) {
     if (!next) break;
     token = next;
   }
-  return out.filter((x) => /\.(jpe?g|png|heic|heif|webp)$/i.test(x.key) && x.size > 0);
+  return out.filter((x) => /\.(jpe?g|png|heic|heif|webp)$/i.test(x.key) && x.size > 0 && !x.key.split("/").some((p) => p.startsWith("_") || p.startsWith(".")));
 }
 
 export function eventsPutUrl(key, { cfg = eventsConfig() } = {}) {

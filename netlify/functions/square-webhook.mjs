@@ -1,6 +1,7 @@
 // Public: POST /api/square-webhook — Square tells the site when a payment changes.
 // When a reservation-fee or balance payment completes, the booking is marked paid on its own.
-import { inquiriesStore, jsonResponse, squareOrdersStore } from "../lib/referrals.mjs";
+import { inquiriesStore, jsonResponse, liveOrdersStore, squareOrdersStore } from "../lib/referrals.mjs";
+import { sendLivePhoto } from "../lib/live-mail.mjs";
 import { getPayment, squareEnabled, webhookSignatureOk } from "../lib/square.mjs";
 import { emailDetails, studioAlertEmail } from "../lib/emails.mjs";
 import { mailReady, sendMail } from "../lib/mail.mjs";
@@ -48,6 +49,14 @@ export default async function handler(request) {
   if (!ref) return jsonResponse(200, { ignored: true, reason: "unknown order" });
 
   const origin = process.env.URL || new URL(request.url).origin;
+  if (ref.kind === "live") {
+    const store = await liveOrdersStore();
+    const order = await store.get(ref.ref, { type: "json" });
+    if (!order) return jsonResponse(200, { ignored: true, reason: "live order gone" });
+    if (!order.paidAt) { order.paidAt = payment.updated_at || new Date().toISOString(); order.paymentId = payment.id; await store.setJSON(order.ref, order); }
+    await sendLivePhoto(order, origin, store);
+    return jsonResponse(200, { ok: true, live: true });
+  }
   if (ref.kind === "test") {
     if (!ref.paidAt) await tellStudio({ subject: "💳 Test payment received: $1.00", title: "Test payment <em>received.</em>", intro: ["Your $1 website test payment went through, and your site picked it up."], note: "Remember to refund it in your Square Dashboard.", origin });
     await orders.setJSON(payment.order_id, { ...ref, paidAt: payment.updated_at || new Date().toISOString(), paidAmount: Number(payment.amount_money?.amount || 0) / 100 });

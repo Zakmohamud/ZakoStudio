@@ -450,6 +450,26 @@ Christmas, as we remember it.`;
   return { subject, html, text };
 }
 
+// Live events: the guest's download link for a photo they bought.
+export function livePhotoEmail({ link, event, name }) {
+  const subject = "Your photo from Zako Studio";
+  const button = `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 22px;"><tr>
+    <td style="background:${C.forest};padding:14px 26px;"><a href="${esc(link)}" style="font-family:${SANS};font-size:14px;letter-spacing:2px;text-transform:uppercase;color:${C.ivory};text-decoration:none;">Download your photo</a></td></tr></table>`;
+  const html = layout({
+    preheader: "Your full-size photo is ready to download.",
+    kicker: event,
+    title: "Your photo <em>is ready.</em>",
+    body:
+      p("Thank you for your purchase. Your full-size photo, without the watermark, is ready:") +
+      button +
+      rows([["Photo", name], ["Event", event]]) +
+      p("The link keeps working, so you can come back to it any time. Please save a copy somewhere safe.", "margin-top:18px;") +
+      signoff(["With warm regards,", "Zako Studio"])
+  });
+  const text = `Thank you for your purchase. Your full-size photo (${name}, ${event}) is ready to download:\n${link}\n\nThe link keeps working, so you can come back to it any time.\n\nWith warm regards,\nZako Studio`;
+  return { subject, html, text };
+}
+
 export const EMAIL_TYPES = {
   acknowledgement: acknowledgementEmail,
   feeRequest: feeRequestEmail,
