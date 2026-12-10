@@ -92,16 +92,19 @@ export function parseList(xml) {
   return { items, next };
 }
 
+// The "test" event also shows photos uploaded straight into the top of the bucket (no folder), for phone tests.
 export async function listEventPhotos(event, cfg = eventsConfig()) {
   const out = [];
   let token = null;
+  const prefix = event === "test" ? "" : `${event}/`;
   for (let page = 0; page < 10; page++) {
-    const res = await fetch(eventsListUrl(`${event}/`, { token, cfg }));
+    const res = await fetch(eventsListUrl(prefix, { token, cfg }));
     if (!res.ok) throw new Error(`R2 list failed (${res.status})`);
     const { items, next } = parseList(await res.text());
     out.push(...items);
     if (!next) break;
     token = next;
   }
-  return out.filter((x) => /\.(jpe?g|png|heic|heif|webp)$/i.test(x.key) && x.size > 0);
+  return out.filter((x) => /\.(jpe?g|png|heic|heif|webp)$/i.test(x.key) && x.size > 0)
+    .filter((x) => event !== "test" || !x.key.includes("/") || x.key.startsWith("test/"));
 }
