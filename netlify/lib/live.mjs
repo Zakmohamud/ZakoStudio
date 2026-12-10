@@ -20,7 +20,8 @@ export function photoPrice() {
 }
 
 export function cleanPrice(v) {
-  const n = Number(String(v ?? "").trim());
+  if (v === undefined || v === null || String(v).trim() === "") return null;
+  const n = Number(String(v).trim());
   return Number.isFinite(n) && n >= 0 && n < 1000 ? Math.round(n * 100) / 100 : null;
 }
 
