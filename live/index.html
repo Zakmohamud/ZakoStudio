@@ -98,21 +98,30 @@
     current = p; $("big").src = p.src; $("err").textContent = ""; $("buy").disabled = false;
     const free = price === 0;
     $("price").innerHTML = free ? "Free" : `${money(price)}<small>CAD</small>`;
-    $("note").textContent = free ? "Full size, no watermark. Enjoy!" : "Full size, no watermark. We'll also email you the download link.";
-    $("email").style.display = free ? "none" : "";
-    $("buy").textContent = free ? "Download photo" : "Buy this photo";
+    $("note").textContent = free ? "Full size, no watermark. Enter your email to get it, and we'll send you the link too." : "Full size, no watermark. We'll also email you the download link.";
+    $("buy").textContent = free ? "Get my photo" : "Buy this photo";
     $("sheet").classList.add("open"); document.body.style.overflow = "hidden";
   }
-  function closeSheet() { $("sheet").classList.remove("open"); document.body.style.overflow = ""; current = null; }
+  function closeSheet() { $("buy").onclick = buyClick; $("sheet").classList.remove("open"); document.body.style.overflow = ""; current = null; }
   $("close").onclick = closeSheet;
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeSheet(); $("qr").classList.remove("open"); } });
 
-  $("buy").onclick = async () => {
-    if (price === 0) { location.href = `/api/live-free?e=${encodeURIComponent(ev)}&k=${encodeURIComponent(current.key)}`; return; }
+  const buyClick = async () => {
     const email = $("email").value.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { $("err").textContent = "Please enter your email so we can send you your photo."; $("email").focus(); return; }
     try { localStorage.setItem("zakoEmail", email); } catch {}
-    $("buy").disabled = true; $("buy").textContent = "Opening checkout…"; $("err").textContent = "";
+    $("buy").disabled = true; $("buy").textContent = price === 0 ? "Getting your photo…" : "Opening checkout…"; $("err").textContent = "";
+    if (price === 0) {
+      try {
+        const r = await fetch("/api/live-free", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ e: ev, k: current.key, email }) });
+        const d = await r.json();
+        if (!r.ok || !d.download) throw new Error(d.message || "Couldn't get your photo.");
+        $("err").textContent = ""; $("note").textContent = "Downloading now. We've also emailed you the link.";
+        $("buy").disabled = false; $("buy").textContent = "Download again"; $("buy").onclick = () => { location.href = d.download; };
+        location.href = d.download;
+      } catch (e) { $("err").textContent = e.message; $("buy").disabled = false; $("buy").textContent = "Get my photo"; }
+      return;
+    }
     try {
       const r = await fetch("/api/live-buy", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ e: ev, k: current.key, email }) });
       const d = await r.json();
@@ -120,6 +129,7 @@
       location.href = d.url;
     } catch (e) { $("err").textContent = e.message; $("buy").disabled = false; $("buy").textContent = "Buy this photo"; }
   };
+  $("buy").onclick = buyClick;
 
   function render(photos) {
     photos.slice().reverse().forEach((p) => {

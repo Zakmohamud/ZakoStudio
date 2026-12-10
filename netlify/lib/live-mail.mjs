@@ -12,7 +12,7 @@ export async function sendLivePhoto(order, origin, store) {
     order.emailedAt = new Date().toISOString();
     await store.setJSON(order.ref, order);
     const to = process.env.PAYMENT_ALERT_EMAIL || process.env.GMAIL_USER;
-    if (to) {
+    if (to && order.price > 0) {
       const mail = studioAlertEmail({
         subject: `💳 Live photo sold: $${order.price} · ${eventTitle(order.event)}`,
         kicker: "Photo sold · for you", title: "A photo <em>sold.</em>",

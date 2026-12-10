@@ -24,7 +24,7 @@
 <body>
 <main>
   <h1>Event prices</h1>
-  <p>Set what guests pay for each photo. Use 0 to make an event free.</p>
+  <p>Set what guests pay for each photo. Use 0 to make an event free. Guests always leave their email, and you can download the list here.</p>
   <label for="ev">Event</label>
   <input id="ev" placeholder="winter-market" autocapitalize="off" autocorrect="off" />
   <label for="price">Price per photo (CAD)</label>
@@ -33,6 +33,7 @@
   <label for="pw">Upload password</label>
   <input id="pw" type="password" autocomplete="current-password" />
   <button class="btn" id="save">Save price</button>
+  <button class="btn" id="emails" style="background:#fbf8f2;color:#243b2e;border:1px solid #243b2e">Download guest emails</button>
   <div class="msg" id="msg"></div>
 </main>
 <script>
@@ -49,6 +50,17 @@
       try { localStorage.setItem("zakoEvent", event); } catch {}
       $("msg").className = "msg ok";
       $("msg").innerHTML = `Saved. <b>${d.event}</b> is now ${d.price === 0 ? "<b>free</b>" : "<b>$" + d.price + "</b> per photo"}. <a href="/live/${d.event}">Open the album</a>`;
+    } catch (e) { $("msg").className = "msg bad"; $("msg").textContent = e.message; }
+  };
+  $("emails").onclick = async () => {
+    const event = $("ev").value.trim().toLowerCase();
+    $("msg").className = "msg"; $("msg").textContent = "Getting emails…";
+    try {
+      const r = await fetch("/api/live-admin", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: $("pw").value, event, action: "emails" }) });
+      if (!r.ok) throw new Error((await r.json()).message || "Couldn't get the emails.");
+      const blob = await r.blob(), a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = `${event}-emails.csv`; a.click();
+      $("msg").className = "msg ok"; $("msg").textContent = `Downloaded ${r.headers.get("x-count") || ""} emails for ${event}.`;
     } catch (e) { $("msg").className = "msg bad"; $("msg").textContent = e.message; }
   };
 </script>

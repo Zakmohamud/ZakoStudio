@@ -1,7 +1,7 @@
 // Live events: photos the phone uploads during an event, shown to guests as watermarked previews,
 // sold one at a time through Square, with the full-size file unlocked after payment.
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
-import { liveSettingsStore } from "./referrals.mjs";
+import { liveLeadsStore, liveSettingsStore } from "./referrals.mjs";
 
 export const isEventName = (s) => typeof s === "string" && /^[a-z0-9][a-z0-9-]{0,40}$/.test(s);
 export const eventTitle = (e) => e === "test" ? "Live test" : e.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
@@ -56,4 +56,25 @@ export async function makePreview(input, { long = 1400 } = {}) {
   const resized = await sharp(input, { failOn: "none" }).rotate().resize({ width: long, height: long, fit: "inside", withoutEnlargement: true }).toBuffer({ resolveWithObject: true });
   const { WATERMARK_TILE } = await import("./watermark-tile.mjs");
   return sharp(resized.data).composite([{ input: WATERMARK_TILE, tile: true, gravity: "northwest" }]).jpeg({ quality: 78, mozjpeg: true }).toBuffer();
+}
+
+export const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
+
+// Every guest email (free downloads and purchases), kept per event for the studio's mailing list.
+export async function addLead({ event, email, key, kind }) {
+  try {
+    await (await liveLeadsStore()).setJSON(`${event}/${Date.now()}-${randomBytes(4).toString("hex")}`, { event, email, photo: fileName(key), kind, at: new Date().toISOString() });
+  } catch (e) { console.error("Lead save failed", e); }
+}
+
+export async function listLeads(event) {
+  const store = await liveLeadsStore();
+  const { blobs } = await store.list({ prefix: `${event}/` });
+  const rows = await Promise.all(blobs.map((b) => store.get(b.key, { type: "json" }).catch(() => null)));
+  return rows.filter(Boolean).sort((a, b) => (a.at < b.at ? -1 : 1));
+}
+
+export function leadsCsv(rows) {
+  const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  return ["email,photo,type,time", ...rows.map((r) => [r.email, r.photo, r.kind, r.at].map(q).join(","))].join("\n");
 }
