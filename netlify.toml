@@ -72,3 +72,9 @@
     X-Robots-Tag = "noindex, nofollow"
     Referrer-Policy = "no-referrer"
     X-Frame-Options = "DENY"
+
+# Live events: /live/<event> opens the live album page.
+[[redirects]]
+  from = "/live/*"
+  to = "/live/index.html"
+  status = 200
