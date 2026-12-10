@@ -50,3 +50,30 @@ test("the permanent link picks the folder with the newest photo", async () => {
   ]), { event: "event-photos", modified: "2026-12-10T03:00:00Z" });
   assert.equal(newestEvent([]), null);
 });
+
+test("bundle price caps the total", async () => {
+  const { quote } = await import("../netlify/lib/live.mjs");
+  assert.equal(quote({ price: 10, bundle: null }, 3), 30);
+  assert.equal(quote({ price: 10, bundle: 25 }, 2), 20);
+  assert.equal(quote({ price: 10, bundle: 25 }, 4), 25);
+  assert.equal(quote({ price: 0, bundle: 25 }, 4), 0);
+});
+
+test("a selection must be real, in the event and not hidden", async () => {
+  const { checkSelection } = await import("../netlify/lib/live.mjs");
+  const list = async () => [{ key: "fair/a.jpg" }, { key: "fair/b.jpg" }, { key: "fair/c.jpg" }];
+  const s = { hidden: ["fair/c.jpg"] };
+  assert.deepEqual(await checkSelection("fair", ["fair/a.jpg", "fair/b.jpg", "fair/a.jpg"], s, list), { keys: ["fair/a.jpg", "fair/b.jpg"] });
+  assert.ok((await checkSelection("fair", ["fair/c.jpg"], s, list)).error);
+  assert.ok((await checkSelection("fair", ["fair/z.jpg"], s, list)).error);
+  assert.ok((await checkSelection("fair", ["other/a.jpg"], s, list)).error);
+  assert.ok((await checkSelection("fair", [], s, list)).error);
+});
+
+test("guest email list shows consent", async () => {
+  const { leadsCsv } = await import("../netlify/lib/live.mjs");
+  const csv = leadsCsv([{ email: "a@b.co", consent: true, photos: "x.jpg y.jpg", kind: "free download", at: "t" }, { email: "c@d.co", consent: false, photos: "z.jpg", kind: "paid checkout", at: "t" }]);
+  assert.match(csv, /^email,ok to email,photos,type,time/);
+  assert.match(csv, /"a@b.co","yes","x.jpg y.jpg"/);
+  assert.match(csv, /"c@d.co","no"/);
+});

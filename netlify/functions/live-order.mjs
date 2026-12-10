@@ -1,10 +1,11 @@
-// Public: GET /api/live-order?o=<ref>          -> { paid, name, download }
-//         GET /api/live-order?o=<ref>&dl=1     -> redirects to the full-size file once paid
+// Public: GET /api/live-order?o=<ref>              -> { paid, event, free, photos:[{ name, preview, download }] }
+//         GET /api/live-order?o=<ref>&dl=1&i=<n>   -> redirects to photo n's full-size file once paid
 import { jsonResponse, liveOrdersStore } from "../lib/referrals.mjs";
 import { eventsConfig, eventsObjectUrl } from "../lib/r2.mjs";
-import { fileName, isOrderRef } from "../lib/live.mjs";
+import { fileName, isOrderRef, orderKeys } from "../lib/live.mjs";
 import { getOrder, orderPaid } from "../lib/square.mjs";
 import { sendLivePhoto } from "../lib/live-mail.mjs";
+import { previewSrc } from "./live.mjs";
 
 export default async function handler(request) {
   const url = new URL(request.url);
@@ -21,16 +22,20 @@ export default async function handler(request) {
       if (orderPaid(sq)) {
         order.paidAt = new Date().toISOString();
         await store.setJSON(ref, order);
-        const origin = process.env.URL || url.origin;
-        await sendLivePhoto(order, origin, store);
+        await sendLivePhoto(order, process.env.URL || url.origin, store);
       }
     } catch (e) { console.error("Square order check failed", e); }
   }
-  if (!order.paidAt) return jsonResponse(200, { paid: false, name: fileName(order.key) });
+  const keys = orderKeys(order);
+  if (!order.paidAt) return jsonResponse(200, { paid: false, event: order.event, count: keys.length });
 
   if (url.searchParams.get("dl") === "1") {
+    const i = Math.max(0, Math.min(keys.length - 1, Number(url.searchParams.get("i") || 0) | 0));
     const cfg = eventsConfig();
-    return new Response(null, { status: 302, headers: { location: eventsObjectUrl(order.key, { cfg, expires: 900, downloadName: `ZakoStudio-${fileName(order.key)}` }), "cache-control": "no-store" } });
+    return new Response(null, { status: 302, headers: { location: eventsObjectUrl(keys[i], { cfg, expires: 900, downloadName: `ZakoStudio-${fileName(keys[i])}` }), "cache-control": "no-store" } });
   }
-  return jsonResponse(200, { paid: true, name: fileName(order.key), download: `/api/live-order?o=${ref}&dl=1`, preview: `/api/live-photo?e=${encodeURIComponent(order.event)}&k=${encodeURIComponent(order.key)}` });
+  return jsonResponse(200, {
+    paid: true, event: order.event, free: Boolean(order.free),
+    photos: keys.map((k, i) => ({ name: fileName(k), preview: previewSrc(order.event, k), download: `/api/live-order?o=${ref}&dl=1&i=${i}` }))
+  });
 }

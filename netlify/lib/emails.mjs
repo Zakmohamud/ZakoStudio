@@ -451,22 +451,24 @@ Christmas, as we remember it.`;
 }
 
 // Live events: the guest's download link for a photo they bought.
-export function livePhotoEmail({ link, event, name }) {
-  const subject = "Your photo from Zako Studio";
+export function livePhotoEmail({ link, event, name, count = 1 }) {
+  const many = count > 1;
+  const subject = many ? "Your photos from Zako Studio" : "Your photo from Zako Studio";
   const button = `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 22px;"><tr>
-    <td style="background:${C.forest};padding:14px 26px;"><a href="${esc(link)}" style="font-family:${SANS};font-size:14px;letter-spacing:2px;text-transform:uppercase;color:${C.ivory};text-decoration:none;">Download your photo</a></td></tr></table>`;
+    <td style="background:${C.forest};padding:14px 26px;"><a href="${esc(link)}" style="font-family:${SANS};font-size:14px;letter-spacing:2px;text-transform:uppercase;color:${C.ivory};text-decoration:none;">${many ? "Download your photos" : "Download your photo"}</a></td></tr></table>`;
   const html = layout({
-    preheader: "Your full-size photo is ready to download.",
+    preheader: many ? "Your full-size photos are ready to download." : "Your full-size photo is ready to download.",
     kicker: event,
-    title: "Your photo <em>is ready.</em>",
+    title: many ? "Your photos <em>are ready.</em>" : "Your photo <em>is ready.</em>",
     body:
-      p("Thank you for your purchase. Your full-size photo, without the watermark, is ready:") +
+      p(many ? "Thank you! Your full-size photos, without the watermark, are ready:" : "Thank you! Your full-size photo, without the watermark, is ready:") +
       button +
-      rows([["Photo", name], ["Event", event]]) +
+      rows([[many ? "Photos" : "Photo", name], ["Event", event]]) +
       p("The link keeps working, so you can come back to it any time. Please save a copy somewhere safe.", "margin-top:18px;") +
+      p(`Loved your photos? <a href="${esc(link.replace(/\/live\/.*$/, "/#booking"))}" style="color:${C.forest};">Book a session with Zako Studio</a>.`) +
       signoff(["With warm regards,", "Zako Studio"])
   });
-  const text = `Thank you for your purchase. Your full-size photo (${name}, ${event}) is ready to download:\n${link}\n\nThe link keeps working, so you can come back to it any time.\n\nWith warm regards,\nZako Studio`;
+  const text = `Thank you! Your full-size ${many ? "photos" : "photo"} (${name}, ${event}) ${many ? "are" : "is"} ready to download:\n${link}\n\nThe link keeps working, so you can come back to it any time.\n\nWith warm regards,\nZako Studio`;
   return { subject, html, text };
 }
 

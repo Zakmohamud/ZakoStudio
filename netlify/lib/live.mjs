@@ -25,18 +25,41 @@ export function cleanPrice(v) {
   return Number.isFinite(n) && n >= 0 && n < 1000 ? Math.round(n * 100) / 100 : null;
 }
 
-// Each event can have its own price (0 = free downloads); otherwise the default.
-export async function eventPrice(event) {
-  try {
-    const s = await (await liveSettingsStore()).get(event, { type: "json" });
-    const p = cleanPrice(s?.price);
-    if (p !== null) return p;
-  } catch (e) { console.error("Live settings read failed", e); }
-  return photoPrice();
+// Per-event settings: price (0 = free), optional bundle cap, hidden photos.
+export async function eventSettings(event) {
+  let raw = {};
+  try { raw = (await (await liveSettingsStore()).get(event, { type: "json" })) || {}; }
+  catch (e) { console.error("Live settings read failed", e); }
+  const price = cleanPrice(raw.price);
+  const bundle = cleanPrice(raw.bundle);
+  return { price: price === null ? photoPrice() : price, bundle: bundle && bundle > 0 ? bundle : null, hidden: Array.isArray(raw.hidden) ? raw.hidden : [] , raw };
 }
 
-export async function setEventPrice(event, price) {
-  await (await liveSettingsStore()).setJSON(event, { price, updatedAt: new Date().toISOString() });
+export async function saveEventSettings(event, patch) {
+  const store = await liveSettingsStore();
+  const raw = (await store.get(event, { type: "json" }).catch(() => null)) || {};
+  const next = { ...raw, ...patch, updatedAt: new Date().toISOString() };
+  await store.setJSON(event, next);
+  return next;
+}
+
+export async function eventPrice(event) { return (await eventSettings(event)).price; }
+export async function setEventPrice(event, price) { await saveEventSettings(event, { price }); }
+
+// What a guest pays for n photos: the per-photo price, capped at the bundle price when there is one.
+export function quote({ price, bundle }, n) {
+  if (!price || n < 1) return 0;
+  const full = Math.round(price * n * 100) / 100;
+  return bundle && bundle < full ? bundle : full;
+}
+
+// The event the permanent QR code (/live/now) opens, when set with "Start event".
+const CURRENT = "_current";
+export async function setCurrentEvent(event) {
+  await (await liveSettingsStore()).setJSON(CURRENT, { event, at: new Date().toISOString() });
+}
+export async function currentEvent() {
+  try { return await (await liveSettingsStore()).get(CURRENT, { type: "json" }); } catch { return null; }
 }
 
 export function passwordOk(given) {
@@ -62,9 +85,9 @@ export async function makePreview(input, { long = 1400 } = {}) {
 export const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
 
 // Every guest email (free downloads and purchases), kept per event for the studio's mailing list.
-export async function addLead({ event, email, key, kind }) {
+export async function addLead({ event, email, keys, kind, consent }) {
   try {
-    await (await liveLeadsStore()).setJSON(`${event}/${Date.now()}-${randomBytes(4).toString("hex")}`, { event, email, photo: fileName(key), kind, at: new Date().toISOString() });
+    await (await liveLeadsStore()).setJSON(`${event}/${Date.now()}-${randomBytes(4).toString("hex")}`, { event, email, photos: keys.map(fileName).join(" "), kind, consent: Boolean(consent), at: new Date().toISOString() });
   } catch (e) { console.error("Lead save failed", e); }
 }
 
@@ -77,5 +100,20 @@ export async function listLeads(event) {
 
 export function leadsCsv(rows) {
   const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  return ["email,photo,type,time", ...rows.map((r) => [r.email, r.photo, r.kind, r.at].map(q).join(","))].join("\n");
+  return ["email,ok to email,photos,type,time", ...rows.map((r) => [r.email, r.consent ? "yes" : "no", r.photos || r.photo, r.kind, r.at].map(q).join(","))].join("\n");
+}
+
+export const orderKeys = (order) => (Array.isArray(order.keys) && order.keys.length ? order.keys : [order.key]);
+export const photosLabel = (n) => (n === 1 ? "1 photo" : `${n} photos`);
+
+// Checks a guest's chosen photos: real, in this event, not hidden. Returns the clean list or an error message.
+export async function checkSelection(event, keys, settings, listPhotos) {
+  if (!Array.isArray(keys) || !keys.length) return { error: "Pick at least one photo." };
+  if (keys.length > 60) return { error: "Please pick 60 photos or fewer." };
+  const unique = [...new Set(keys)];
+  if (!unique.every((k) => keyInEvent(event, k))) return { error: "One of those photos isn't available." };
+  const hidden = new Set(settings.hidden);
+  const have = new Set((await listPhotos(event)).map((x) => x.key));
+  if (!unique.every((k) => have.has(k) && !hidden.has(k))) return { error: "One of those photos isn't available any more. Please refresh." };
+  return { keys: unique };
 }

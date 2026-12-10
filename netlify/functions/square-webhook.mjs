@@ -57,6 +57,14 @@ export default async function handler(request) {
     await sendLivePhoto(order, origin, store);
     return jsonResponse(200, { ok: true, live: true });
   }
+  if (ref.kind === "tip") {
+    if (!ref.paidAt) {
+      const amt = (Number(payment.amount_money?.amount || 0) / 100).toFixed(2);
+      await tellStudio({ subject: `💛 Tip received: $${amt} · live album`, title: "A tip <em>came in.</em>", intro: [`A guest left a $${amt} thank-you tip from the ${ref.event} live album.`], origin });
+      await orders.setJSON(payment.order_id, { ...ref, paidAt: payment.updated_at || new Date().toISOString() });
+    }
+    return jsonResponse(200, { ok: true, tip: true });
+  }
   if (ref.kind === "test") {
     if (!ref.paidAt) await tellStudio({ subject: "💳 Test payment received: $1.00", title: "Test payment <em>received.</em>", intro: ["Your $1 website test payment went through, and your site picked it up."], note: "Remember to refund it in your Square Dashboard.", origin });
     await orders.setJSON(payment.order_id, { ...ref, paidAt: payment.updated_at || new Date().toISOString(), paidAmount: Number(payment.amount_money?.amount || 0) / 100 });
