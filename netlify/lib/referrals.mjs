@@ -143,6 +143,7 @@ export const galleryFilesStore = () => openStore("client-gallery-files");
 export const squareOrdersStore = () => openStore("square-orders");
 export const liveOrdersStore = () => openStore("live-orders");
 export const livePreviewsStore = () => openStore("live-previews");
+export const liveSettingsStore = () => openStore("live-settings");
 
 // Every schedule entry: { id, date, start, end, kind: "session" | "block", label }
 export async function readSchedule() {

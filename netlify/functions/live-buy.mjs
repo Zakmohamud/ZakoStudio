@@ -1,7 +1,7 @@
 // Public: POST /api/live-buy { e, k, email } -> { url }  (Square checkout for one photo)
 import { jsonResponse, liveOrdersStore, squareOrdersStore } from "../lib/referrals.mjs";
 import { eventsConfig, eventsObjectUrl } from "../lib/r2.mjs";
-import { eventTitle, fileName, isEventName, keyInEvent, newOrderRef, photoPrice } from "../lib/live.mjs";
+import { eventPrice, eventTitle, fileName, isEventName, keyInEvent, newOrderRef } from "../lib/live.mjs";
 import { createPaymentLink, squareEnabled } from "../lib/square.mjs";
 
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
@@ -22,7 +22,8 @@ export default async function handler(request) {
 
   const ref = newOrderRef();
   const origin = process.env.URL || new URL(request.url).origin;
-  const price = photoPrice();
+  const price = await eventPrice(event);
+  if (price === 0) return jsonResponse(400, { message: "This photo is free. Just tap Download." });
   let link;
   try {
     link = await createPaymentLink({

@@ -59,7 +59,7 @@
 <header>
   <div class="brand">Zako Studio</div>
   <h1 id="title">Live photos</h1>
-  <p class="sub">Photos appear here as they're taken. Tap one to buy it and download the full-size photo, without the watermark.</p>
+  <p class="sub" id="sub">Photos appear here as they're taken. Tap one to buy it and download the full-size photo, without the watermark.</p>
   <div class="status"><span class="dot" id="dot"></span><span id="status">Connecting…</span></div>
 </header>
 <div class="paid" id="paid"><h2 id="paidTitle">Checking your payment…</h2><p class="sub" id="paidText">This only takes a moment.</p><a class="btn" id="paidBtn" style="display:none;margin-top:14px">Download your photo</a></div>
@@ -73,7 +73,7 @@
   <div class="pic"><img id="big" alt="" /></div>
   <div class="panel"><div class="row">
     <div class="price" id="price"></div>
-    <p>Full size, no watermark. We'll also email you the download link.</p>
+    <p id="note">Full size, no watermark. We'll also email you the download link.</p>
     <input type="email" id="email" placeholder="Your email" autocomplete="email" inputmode="email" />
     <button class="btn" id="buy">Buy this photo</button>
     <div class="err" id="err"></div>
@@ -95,8 +95,12 @@
   document.addEventListener("contextmenu", (e) => { if (e.target.tagName === "IMG") e.preventDefault(); });
 
   function open(p) {
-    current = p; $("big").src = p.src; $("price").innerHTML = `${money(price)}<small>CAD</small>`;
-    $("err").textContent = ""; $("buy").disabled = false; $("buy").textContent = "Buy this photo";
+    current = p; $("big").src = p.src; $("err").textContent = ""; $("buy").disabled = false;
+    const free = price === 0;
+    $("price").innerHTML = free ? "Free" : `${money(price)}<small>CAD</small>`;
+    $("note").textContent = free ? "Full size, no watermark. Enjoy!" : "Full size, no watermark. We'll also email you the download link.";
+    $("email").style.display = free ? "none" : "";
+    $("buy").textContent = free ? "Download photo" : "Buy this photo";
     $("sheet").classList.add("open"); document.body.style.overflow = "hidden";
   }
   function closeSheet() { $("sheet").classList.remove("open"); document.body.style.overflow = ""; current = null; }
@@ -104,6 +108,7 @@
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeSheet(); $("qr").classList.remove("open"); } });
 
   $("buy").onclick = async () => {
+    if (price === 0) { location.href = `/api/live-free?e=${encodeURIComponent(ev)}&k=${encodeURIComponent(current.key)}`; return; }
     const email = $("email").value.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { $("err").textContent = "Please enter your email so we can send you your photo."; $("email").focus(); return; }
     try { localStorage.setItem("zakoEmail", email); } catch {}
@@ -137,7 +142,8 @@
       const d = await r.json();
       if (!r.ok) throw new Error(d.message || r.status);
       if (d.title) { $("title").textContent = d.title; document.title = `${d.title} · Zako Studio`; }
-      if (d.price) price = d.price;
+      if (typeof d.price === "number") price = d.price;
+      document.querySelector(".sub").textContent = price === 0 ? "Photos appear here as they're taken. Tap one to download the full-size photo, free." : "Photos appear here as they're taken. Tap one to buy it and download the full-size photo, without the watermark.";
       render(d.photos); $("dot").classList.remove("off");
       $("status").textContent = `Live · ${d.count} photo${d.count === 1 ? "" : "s"}` + (latest ? ` · newest ${ago(latest)}` : "");
     } catch (e) { $("dot").classList.add("off"); $("status").textContent = "Reconnecting…"; }
