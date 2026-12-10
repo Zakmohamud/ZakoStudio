@@ -57,3 +57,51 @@ export async function r2Delete(key) {
   const res = await fetch(r2Url("DELETE", key, { expires: 120 }), { method: "DELETE" });
   if (!res.ok && res.status !== 404) throw new Error(`R2 delete failed (${res.status})`);
 }
+
+// ---- Live events: a separate bucket (R2_EVENTS_BUCKET, default "zako-events") that the phone uploads into.
+// It always uses its own key (R2_EVENTS_ACCESS_KEY_ID / R2_EVENTS_SECRET_ACCESS_KEY), scoped to that bucket only,
+// so neither the phone nor this code path can ever reach the client-gallery bucket. No fallback to the main key.
+export function eventsConfig() {
+  const id = env("R2_EVENTS_ACCESS_KEY_ID");
+  const secret = env("R2_EVENTS_SECRET_ACCESS_KEY");
+  const account = env("R2_EVENTS_ACCOUNT_ID") || env("R2_ACCOUNT_ID");
+  const bucket = env("R2_EVENTS_BUCKET") || "zako-events";
+  return { id, secret, account, bucket, enabled: Boolean(id && secret && account) };
+}
+
+const evHost = (c) => `${c.account}.r2.cloudflarestorage.com`;
+
+export function eventsObjectUrl(key, { expires = 3600, cfg = eventsConfig() } = {}) {
+  return presign({ method: "GET", host: evHost(cfg), path: `/${enc(cfg.bucket)}/${encPath(key)}`, accessKey: cfg.id, secretKey: cfg.secret, expires });
+}
+
+export function eventsListUrl(prefix, { token, cfg = eventsConfig(), now } = {}) {
+  const extraQuery = { "list-type": "2", prefix, "max-keys": "1000", ...(token ? { "continuation-token": token } : {}) };
+  return presign({ method: "GET", host: evHost(cfg), path: `/${enc(cfg.bucket)}`, accessKey: cfg.id, secretKey: cfg.secret, expires: 120, extraQuery, now });
+}
+
+// Parses an S3 ListObjectsV2 XML reply into [{ key, size, modified }] plus the next continuation token.
+export function parseList(xml) {
+  const items = [...xml.matchAll(/<Contents>([\s\S]*?)<\/Contents>/g)].map(([, c]) => ({
+    key: (c.match(/<Key>([\s\S]*?)<\/Key>/) || [])[1]?.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'"),
+    size: Number((c.match(/<Size>(\d+)<\/Size>/) || [])[1] || 0),
+    modified: (c.match(/<LastModified>([^<]+)<\/LastModified>/) || [])[1] || ""
+  })).filter((x) => x.key);
+  const truncated = /<IsTruncated>true<\/IsTruncated>/.test(xml);
+  const next = truncated ? (xml.match(/<NextContinuationToken>([^<]+)<\/NextContinuationToken>/) || [])[1] : null;
+  return { items, next };
+}
+
+export async function listEventPhotos(event, cfg = eventsConfig()) {
+  const out = [];
+  let token = null;
+  for (let page = 0; page < 10; page++) {
+    const res = await fetch(eventsListUrl(`${event}/`, { token, cfg }));
+    if (!res.ok) throw new Error(`R2 list failed (${res.status})`);
+    const { items, next } = parseList(await res.text());
+    out.push(...items);
+    if (!next) break;
+    token = next;
+  }
+  return out.filter((x) => /\.(jpe?g|png|heic|heif|webp)$/i.test(x.key) && x.size > 0);
+}

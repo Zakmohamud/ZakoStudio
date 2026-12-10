@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>Live event — Zako Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root { --paper:#f4f0ea; --ink:#1f1d1a; --soft:#6b645c; --forest:#2b3a30; --cranberry:#8a2232; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:Jost,system-ui,sans-serif; }
+  header { padding:28px 20px 8px; text-align:center; }
+  .brand { font-family:"Cormorant Garamond",serif; font-size:26px; }
+  h1 { font-family:"Cormorant Garamond",serif; font-weight:500; font-size:clamp(30px,6vw,46px); margin:10px 0 4px; }
+  .status { color:var(--soft); font-size:14px; display:flex; gap:8px; justify-content:center; align-items:center; }
+  .dot { width:8px; height:8px; border-radius:50%; background:#3a9d5d; box-shadow:0 0 0 0 rgba(58,157,93,.6); animation:pulse 2s infinite; }
+  .dot.off { background:#b33; animation:none; }
+  @keyframes pulse { 70% { box-shadow:0 0 0 8px rgba(58,157,93,0); } 100% { box-shadow:0 0 0 0 rgba(58,157,93,0); } }
+  main { padding:16px; max-width:1400px; margin:0 auto; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; }
+  @media (min-width:760px) { .grid { grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:12px; } }
+  .ph { position:relative; aspect-ratio:2/3; background:#e6e0d7; overflow:hidden; }
+  .ph img { width:100%; height:100%; object-fit:cover; display:block; opacity:0; transition:opacity .5s ease; }
+  .ph img.in { opacity:1; }
+  .ph .new { position:absolute; top:8px; left:8px; background:var(--cranberry); color:#fff; font-size:11px; letter-spacing:.12em; text-transform:uppercase; padding:3px 7px; }
+  .empty { text-align:center; color:var(--soft); padding:60px 20px; }
+  .test { text-align:center; font-size:12px; color:var(--soft); margin-top:6px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Zako Studio</div>
+  <h1 id="title">Live event</h1>
+  <div class="status"><span class="dot" id="dot"></span><span id="status">Connecting…</span></div>
+  <div class="test">Test page · photos appear here automatically as they're taken</div>
+</header>
+<main>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden>No photos yet. They'll show up here as soon as they're taken.</div>
+</main>
+<script>
+  const ev = (new URLSearchParams(location.search).get("e") || location.pathname.split("/")[2] || "test").toLowerCase();
+  document.getElementById("title").textContent = ev === "test" ? "Live test" : ev.replace(/-/g, " ");
+  const grid = document.getElementById("grid"), empty = document.getElementById("empty");
+  const statusEl = document.getElementById("status"), dot = document.getElementById("dot");
+  const shown = new Map(); let first = true, lastNew = null, latest = null;
+  const ago = (t) => { const s = Math.max(0, Math.round((Date.now() - t) / 1000)); return s < 60 ? `${s}s ago` : `${Math.round(s/60)} min ago`; };
+  function render(photos) {
+    photos.slice().reverse().forEach((p) => {
+      if (shown.has(p.key)) { shown.get(p.key).dataset.src = p.src; return; }
+      const box = document.createElement("div"); box.className = "ph";
+      const img = new Image(); img.alt = ""; img.loading = "lazy"; img.decoding = "async";
+      img.onload = () => img.classList.add("in"); img.src = p.src;
+      box.appendChild(img);
+      if (!first) { const b = document.createElement("span"); b.className = "new"; b.textContent = "New"; box.appendChild(b); setTimeout(() => b.remove(), 15000); lastNew = Date.now(); }
+      grid.prepend(box); shown.set(p.key, box);
+    });
+    empty.hidden = photos.length > 0;
+    if (photos[0]) latest = Date.parse(photos[0].modified);
+    first = false;
+  }
+  async function poll() {
+    try {
+      const r = await fetch(`/api/live?e=${encodeURIComponent(ev)}`, { cache: "no-store" });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.message || r.status);
+      render(d.photos); dot.classList.remove("off");
+      statusEl.textContent = `Live · ${d.count} photo${d.count === 1 ? "" : "s"}` + (latest ? ` · last one ${ago(latest)}` : "");
+    } catch (e) { dot.classList.add("off"); statusEl.textContent = "Reconnecting… " + (e.message || ""); }
+    setTimeout(poll, document.hidden ? 15000 : 4000);
+  }
+  poll();
+</script>
+</body>
+</html>
