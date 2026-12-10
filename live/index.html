@@ -10,6 +10,7 @@
 <style>
   :root { --paper:#f4f0ea; --card:#fbf8f2; --ink:#1f1d1a; --soft:#6b645c; --forest:#243b2e; --cranberry:#812e2b; --gold:#ad9361; --line:#e2d9c8; }
   * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
   html,body { margin:0; background:var(--paper); color:var(--ink); font-family:Jost,system-ui,sans-serif; -webkit-tap-highlight-color:transparent; }
   header { padding:26px 18px 6px; text-align:center; }
   .brand { font-family:"Cormorant Garamond",serif; font-size:24px; }
@@ -291,10 +292,12 @@
           if (auto) {
             // Straight back from checkout: download now, keep the page about thanks, tips and booking.
             $("doneTitle").textContent = "Thank you!";
-            $("doneText").innerHTML = `Your ${many ? "photos are" : "photo is"} downloading now. We've also emailed you a link to keep. <a href="#" id="showDl" style="color:var(--forest)">Download didn't start?</a>`;
+            $("doneText").innerHTML = `Your ${many ? "photos are" : "photo is"} downloading now. We've also emailed you a link to keep. <a href="#" id="showDl" style="color:var(--forest)">Download didn't start? Tap here</a>`;
             $("dl").hidden = true;
-            $("showDl").onclick = (e) => { e.preventDefault(); $("dl").hidden = false; };
-            d.photos.forEach((p, i) => setTimeout(() => { const f = document.createElement("iframe"); f.style.display = "none"; f.src = p.download; document.body.appendChild(f); }, i * 1500));
+            const fetchAll = () => d.photos.forEach((p, i) => setTimeout(() => { const f = document.createElement("iframe"); f.style.display = "none"; f.src = p.download; document.body.appendChild(f); }, i * 1500));
+            // "Didn't start?": a tap counts as the guest's own action, so phones allow it even when the automatic one was blocked.
+            $("showDl").onclick = (e) => { e.preventDefault(); if (d.photos.length === 1) location.href = d.photos[0].download; else fetchAll(); };
+            fetchAll();
           } else {
             $("doneTitle").textContent = many ? "Your photos are ready" : "Your photo is ready";
             $("doneText").textContent = "Tap each one to download it.";
