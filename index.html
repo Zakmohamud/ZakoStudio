@@ -58,6 +58,37 @@
       .xmas .btn { background: var(--ivory); border-color: var(--ivory); color: var(--forest); }
       .xmas .btn:hover { background: #fff; border-color: #fff; }
 
+      /* ---------- Valentine's band (same layout as the Christmas band) ---------- */
+      .xmas.val { background: var(--cranberry); }
+      .xmas.val .kicker { color: #F1D9C7; }
+      .xmas.val .btn { color: var(--cranberry); }
+      .val .xmas-photos { grid-template-columns: 3fr 2fr; grid-template-rows: 1fr; }
+      .val .xmas-photos .x-a { grid-row: auto; }
+
+      /* ---------- Live event photos ---------- */
+      .live { background: var(--forest); color: var(--ivory); }
+      .live .kicker { color: #C9B07E; }
+      .live .lede, .live p { color: rgba(245, 240, 231, 0.82); }
+      .live-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(28px, 5vw, 80px); align-items: center; }
+      .live-steps { list-style: none; margin: 26px 0 30px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+      .live-steps li { padding-top: 14px; border-top: 1px solid rgba(245, 240, 231, 0.25); }
+      .live-steps b { display: block; font-family: var(--serif); font-weight: 400; font-size: 22px; color: #fff; }
+      .live-steps span { font-size: 14px; color: rgba(245, 240, 231, 0.75); }
+      .live .note { font-family: var(--serif); font-style: italic; font-size: 20px; margin: 0 0 24px; }
+      .live .btn { background: var(--ivory); border-color: var(--ivory); color: var(--forest); }
+      .live-visual { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .live-visual img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+      .live-qr { position: absolute; right: -10px; bottom: -24px; width: 168px; padding: 14px 14px 10px; background: var(--ivory); color: var(--ink); text-align: center; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35); }
+      .live-qr img { aspect-ratio: 1; width: 100%; }
+      .live-qr span { display: block; margin-top: 6px; font-family: var(--serif); font-size: 17px; }
+
+      /* ---------- Reviews ---------- */
+      .reviews { background: var(--ivory-deep); }
+      .review-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 3vw, 32px); }
+      .review { margin: 0; padding: 28px; background: var(--ivory); }
+      .review p { margin: 0 0 16px; font-family: var(--serif); font-style: italic; font-size: 21px; line-height: 1.4; }
+      .review footer { font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-soft); }
+
       /* ---------- Work ---------- */
       .work-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: clamp(150px, 16vw, 230px); gap: 10px; }
       .tile { position: relative; margin: 0; padding: 0; border: 0; overflow: hidden; background: var(--ivory-deep); cursor: pointer; text-align: left; }
@@ -140,7 +171,8 @@
       @media (max-width: 980px) {
         .hero { grid-template-columns: 1fr; min-height: 0; }
         .hero-photo { order: -1; aspect-ratio: 4 / 3.4; }
-        .section-head, .xmas-grid, .contact-grid { grid-template-columns: 1fr; }
+        .section-head, .xmas-grid, .contact-grid, .live-grid { grid-template-columns: 1fr; }
+        .review-list { grid-template-columns: 1fr; }
         .session-list { grid-template-columns: 1fr 1fr; }
         .session:last-child { grid-column: 1 / -1; }
         .session:last-child figure { aspect-ratio: 16 / 9; }
@@ -161,7 +193,9 @@
         .hero-meta { text-align: center; font-size: 11px; }
         .section { padding: 56px 0; }
         .xmas-photos { height: 300px; gap: 6px; }
-        .xmas .btn { width: 100%; }
+        .xmas .btn, .live .btn { width: 100%; }
+        .live-steps { grid-template-columns: 1fr; gap: 10px; }
+        .live-qr { width: 130px; right: 8px; }
         .work-grid { grid-template-columns: 1fr 1fr; grid-auto-rows: 44vw; gap: 6px; }
         .t1 { grid-column: 1 / 3; grid-row: span 2; }
         .t2, .t3, .t4, .t5 { grid-column: auto; grid-row: span 1; }
@@ -198,6 +232,7 @@
         <a href="#work">Work</a>
         <a href="#sessions">Sessions</a>
         <a href="/christmas/">Christmas</a>
+        <a href="#live">Live events</a>
         <a class="nav-cta" href="#contact">Ask about a shoot</a>
       </nav>
     </header>
@@ -225,20 +260,19 @@
         </figure>
       </section>
 
-      <!-- Christmas -->
-      <section class="xmas section" aria-labelledby="xmas-title">
+      <!-- Valentine's 2027 (replaces the Christmas band after Dec 26) -->
+      <section class="xmas val section" aria-labelledby="val-title">
         <div class="wrap xmas-grid">
           <div class="xmas-photos reveal">
-            <figure class="x-a"><img src="/christmas/img/first-christmas-kiss-md.jpg" alt="Parents kissing their baby's cheeks, the baby in a Santa suit" loading="lazy" /></figure>
-            <figure><img src="/christmas/img/reading-by-the-fire-sm.jpg" alt="A brother and sister reading by the fireplace" loading="lazy" /></figure>
-            <figure><img src="/christmas/img/cookies-and-cocoa-sm.jpg" alt="Siblings sharing cookies and cocoa" loading="lazy" style="object-position: 50% 60%" /></figure>
+            <figure class="x-a"><img src="/images/work/l192-lg.jpg" alt="A couple on a red carpet" loading="lazy" /></figure>
+            <figure><img src="/images/work/edsc03309-sm.jpg" alt="Two friends hugging" loading="lazy" /></figure>
           </div>
           <div class="reveal">
-            <p class="kicker">Now booking · Christmas 2026</p>
-            <h2 class="h2" id="xmas-title">Christmas, <em>as we remember it.</em></h2>
-            <p>Family sessions in my decorated Vancouver studio: a fireplace living room, a cozy reading nook and a Christmas kitchen, styled and ready. Babies, kids, couples and grandparents all welcome.</p>
-            <div class="xmas-facts"><span><b>From $190</b></span><span>15, 30 or 60 minutes</span><span>Weekends in Nov &amp; Dec</span></div>
-            <a class="btn" href="/christmas/">See dates &amp; prices</a>
+            <p class="kicker">Now booking · Valentine's 2027</p>
+            <h2 class="h2" id="val-title">Love, <em>in the studio.</em></h2>
+            <p>Short, relaxed sessions in my decorated Vancouver studio for couples, best friends, or the two of you and the dog. Guided from start to finish, with your photos back before February 14.</p>
+            <div class="xmas-facts"><span><b>From $[price]</b></span><span>20 or 40 minutes</span><span>Weekends · Jan 24 – Feb 14</span></div>
+            <a class="btn" href="#contact" data-service="Couples photography">See dates &amp; prices</a>
           </div>
         </div>
       </section>
@@ -300,6 +334,29 @@
         </div>
       </section>
 
+      <!-- Live event photos (new) -->
+      <section class="live section" id="live" aria-labelledby="live-title">
+        <div class="wrap live-grid">
+          <div class="reveal">
+            <p class="kicker">New · Live event photos</p>
+            <h2 class="h2" id="live-title">Your guests' photos, <em>before the party ends.</em></h2>
+            <p class="lede">I photograph your event and every shot lands in a live online album within a minute. Guests scan one QR code, pick the photos they're in and download them, free for your guests or paid, your choice.</p>
+            <ol class="live-steps">
+              <li><b>Scan</b><span>One sign at the door. No app.</span></li>
+              <li><b>Find yourself</b><span>Photos appear within a minute.</span></li>
+              <li><b>Download</b><span>Full size, no watermark.</span></li>
+            </ol>
+            <p class="note">Proudly volunteering at Vancouver non-profit events.</p>
+            <a class="btn" href="#contact" data-service="Event coverage">Ask about your event</a>
+          </div>
+          <div class="live-visual reveal">
+            <img src="/images/work/l704-sm.jpg" alt="Guests on stage at a community event" loading="lazy" />
+            <img src="/images/work/l714-sm.jpg" alt="A model on a runway at a fashion show" loading="lazy" />
+            <div class="live-qr"><img src="/images/live-now-qr.svg" alt="QR code that opens the live event album" /><span>Find your photos</span></div>
+          </div>
+        </div>
+      </section>
+
       <!-- How it works -->
       <section class="section" aria-labelledby="how-title">
         <div class="wrap">
@@ -317,6 +374,23 @@
         </div>
       </section>
 
+      <!-- Reviews (fill with real reviews from Christmas clients) -->
+      <section class="reviews section" aria-labelledby="reviews-title">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <div>
+              <p class="kicker">Kind words</p>
+              <h2 class="h2" id="reviews-title">From this Christmas's <em>families.</em></h2>
+            </div>
+          </div>
+          <div class="review-list reveal">
+            <blockquote class="review"><p>[A real review from a Christmas 2026 client goes here.]</p><footer>[Client name] · Christmas 2026</footer></blockquote>
+            <blockquote class="review"><p>[A real review from a Christmas 2026 client goes here.]</p><footer>[Client name] · Christmas 2026</footer></blockquote>
+            <blockquote class="review"><p>[A real review from a Christmas 2026 client goes here.]</p><footer>[Client name] · Christmas 2026</footer></blockquote>
+          </div>
+        </div>
+      </section>
+
       <!-- Contact -->
       <section class="contact section" id="contact" aria-labelledby="contact-title">
         <div class="wrap contact-grid">
@@ -329,6 +403,7 @@
               <li><span>Based in</span>Vancouver, BC · happy to travel nearby</li>
               <li><span>Instagram</span><a href="https://instagram.com/zakarymaxamed" target="_blank" rel="noopener">@zakarymaxamed</a></li>
               <li><span>Christmas</span><a href="/christmas/">Family sessions from $190</a></li>
+              <li><span>Live events</span><a href="#live">Photos for your guests, in minutes</a></li>
             </ul>
           </div>
           <form class="form reveal" id="booking" action="https://formsubmit.co/99d771edb12d7b8e0b9256b9e724d7f9" method="POST">
@@ -376,7 +451,7 @@
 
     <footer class="footer">
       <span>© <span id="year">2026</span> Zako Studio · Zakary Maxamed Photography</span>
-      <span>Vancouver, BC · <a href="https://instagram.com/zakarymaxamed" target="_blank" rel="noopener">@zakarymaxamed</a> · <a href="/christmas/">Christmas sessions</a></span>
+      <span>Vancouver, BC · <a href="https://instagram.com/zakarymaxamed" target="_blank" rel="noopener">@zakarymaxamed</a> · <a href="/christmas/">Christmas sessions</a> · <a href="#live">Live events</a> · <a href="/gallery/">Your gallery</a></span>
     </footer>
 
     <dialog class="lightbox" id="lightbox" aria-labelledby="lb-title">
