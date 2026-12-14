@@ -58,6 +58,12 @@
       .xmas .btn { background: var(--ivory); border-color: var(--ivory); color: var(--forest); }
       .xmas .btn:hover { background: #fff; border-color: #fff; }
 
+      /* ---------- New year portraits band (same layout as the Christmas band) ---------- */
+      .xmas.ny { background: var(--ink); }
+      .xmas.ny .kicker { color: #C9B07E; }
+      .xmas.ny .btn { color: var(--ink); }
+      .ny .xmas-photos { grid-template-columns: 3fr 2fr; grid-template-rows: 1fr; }
+      .ny .xmas-photos .x-a { grid-row: auto; }
       /* ---------- Valentine's band (same layout as the Christmas band) ---------- */
       .xmas.val { background: var(--cranberry); }
       .xmas.val .kicker { color: #F1D9C7; }
@@ -259,6 +265,24 @@
           <img src="/images/work/dsc09651-lg.jpg" srcset="/images/work/dsc09651-sm.jpg 760w, /images/work/dsc09651-lg.jpg 1600w" sizes="(max-width: 980px) 100vw, 55vw" alt="A woman in a white lace blouse, lit by warm golden light" fetchpriority="high" />
         </figure>
       </section>
+
+      <!-- New year portraits -->
+      <section class="xmas ny section" aria-labelledby="ny-title">
+        <div class="wrap xmas-grid">
+          <div class="xmas-photos reveal">
+            <figure class="x-a"><img src="/images/work/edsc02515-lg.jpg" srcset="/images/work/edsc02515-sm.jpg 760w, /images/work/edsc02515-lg.jpg 1600w" sizes="(max-width: 980px) 60vw, 30vw" alt="A woman looking back over her shoulder in soft evening light" loading="lazy" /></figure>
+            <figure><img src="/images/work/edsc8223-lg.jpg" srcset="/images/work/edsc8223-sm.jpg 760w, /images/work/edsc8223-lg.jpg 1600w" sizes="(max-width: 980px) 40vw, 20vw" alt="A man in a navy suit, smiling, photographed outdoors" loading="lazy" /></figure>
+          </div>
+          <div class="reveal">
+            <p class="kicker">Now booking · New year 2027</p>
+            <h2 class="h2" id="ny-title">New year, <em>new portraits.</em></h2>
+            <p>Start the year with photos that look like you now. Relaxed portrait sessions around Vancouver, for a new profile picture, a new role, or simply a new chapter. Gently directed from start to finish.</p>
+            <div class="xmas-facts"><span><b>From $[price]</b></span><span>[length] minutes</span><span>January – February</span></div>
+            <a class="btn" href="#contact">Ask about a portrait</a>
+          </div>
+        </div>
+      </section>
+
 
       <section class="section" aria-labelledby="how-title">
         <div class="wrap">
