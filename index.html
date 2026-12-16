@@ -58,6 +58,43 @@
       .xmas .btn { background: var(--ivory); border-color: var(--ivory); color: var(--forest); }
       .xmas .btn:hover { background: #fff; border-color: #fff; }
 
+      /* ---------- New year portraits band (same layout as the Christmas band) ---------- */
+      .xmas.ny { background: var(--ink); }
+      .xmas.ny .kicker { color: #C9B07E; }
+      .xmas.ny .btn { color: var(--ink); }
+      .ny .xmas-photos { grid-template-columns: 3fr 2fr; grid-template-rows: 1fr; }
+      .ny .xmas-photos .x-a { grid-row: auto; }
+      /* ---------- Valentine's band (same layout as the Christmas band) ---------- */
+      .xmas.val { background: var(--cranberry); }
+      .xmas.val .kicker { color: #F1D9C7; }
+      .xmas.val .btn { color: var(--cranberry); }
+      .val .xmas-photos { grid-template-columns: 3fr 2fr; grid-template-rows: 1fr; }
+      .val .xmas-photos .x-a { grid-row: auto; }
+
+      /* ---------- Live event photos ---------- */
+      .live { background: var(--forest); color: var(--ivory); }
+      .live .kicker { color: #C9B07E; }
+      .live .lede, .live p { color: rgba(245, 240, 231, 0.82); }
+      .live-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(28px, 5vw, 80px); align-items: center; }
+      .live-steps { list-style: none; margin: 26px 0 30px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+      .live-steps li { padding-top: 14px; border-top: 1px solid rgba(245, 240, 231, 0.25); }
+      .live-steps b { display: block; font-family: var(--serif); font-weight: 400; font-size: 22px; color: #fff; }
+      .live-steps span { font-size: 14px; color: rgba(245, 240, 231, 0.75); }
+      .live .note { font-family: var(--serif); font-style: italic; font-size: 20px; margin: 0 0 24px; }
+      .live .btn { background: var(--ivory); border-color: var(--ivory); color: var(--forest); }
+      .live-visual { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .live-visual img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+      .live-qr { position: absolute; right: -10px; bottom: -24px; width: 168px; padding: 14px 14px 10px; background: var(--ivory); color: var(--ink); text-align: center; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35); }
+      .live-qr img { aspect-ratio: 1; width: 100%; }
+      .live-qr span { display: block; margin-top: 6px; font-family: var(--serif); font-size: 17px; }
+
+      /* ---------- Reviews ---------- */
+      .reviews { background: var(--ivory-deep); }
+      .review-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 3vw, 32px); }
+      .review { margin: 0; padding: 28px; background: var(--ivory); }
+      .review p { margin: 0 0 16px; font-family: var(--serif); font-style: italic; font-size: 21px; line-height: 1.4; }
+      .review footer { font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-soft); }
+
       /* ---------- Work ---------- */
       .work-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: clamp(150px, 16vw, 230px); gap: 10px; }
       .tile { position: relative; margin: 0; padding: 0; border: 0; overflow: hidden; background: var(--ivory-deep); cursor: pointer; text-align: left; }
@@ -140,7 +177,8 @@
       @media (max-width: 980px) {
         .hero { grid-template-columns: 1fr; min-height: 0; }
         .hero-photo { order: -1; aspect-ratio: 4 / 3.4; }
-        .section-head, .xmas-grid, .contact-grid { grid-template-columns: 1fr; }
+        .section-head, .xmas-grid, .contact-grid, .live-grid { grid-template-columns: 1fr; }
+        .review-list { grid-template-columns: 1fr; }
         .session-list { grid-template-columns: 1fr 1fr; }
         .session:last-child { grid-column: 1 / -1; }
         .session:last-child figure { aspect-ratio: 16 / 9; }
@@ -161,7 +199,9 @@
         .hero-meta { text-align: center; font-size: 11px; }
         .section { padding: 56px 0; }
         .xmas-photos { height: 300px; gap: 6px; }
-        .xmas .btn { width: 100%; }
+        .xmas .btn, .live .btn { width: 100%; }
+        .live-steps { grid-template-columns: 1fr; gap: 10px; }
+        .live-qr { width: 130px; right: 8px; }
         .work-grid { grid-template-columns: 1fr 1fr; grid-auto-rows: 44vw; gap: 6px; }
         .t1 { grid-column: 1 / 3; grid-row: span 2; }
         .t2, .t3, .t4, .t5 { grid-column: auto; grid-row: span 1; }
@@ -198,6 +238,7 @@
         <a href="#work">Work</a>
         <a href="#sessions">Sessions</a>
         <a href="/christmas/">Christmas</a>
+        <a href="#live">Live events</a>
         <a class="nav-cta" href="#contact">Ask about a shoot</a>
       </nav>
     </header>
@@ -225,23 +266,41 @@
         </figure>
       </section>
 
-      <!-- Christmas -->
-      <section class="xmas section" aria-labelledby="xmas-title">
+      <!-- New year portraits -->
+      <section class="xmas ny section" aria-labelledby="ny-title">
         <div class="wrap xmas-grid">
           <div class="xmas-photos reveal">
-            <figure class="x-a"><img src="/christmas/img/first-christmas-kiss-md.jpg" alt="Parents kissing their baby's cheeks, the baby in a Santa suit" loading="lazy" /></figure>
-            <figure><img src="/christmas/img/reading-by-the-fire-sm.jpg" alt="A brother and sister reading by the fireplace" loading="lazy" /></figure>
-            <figure><img src="/christmas/img/cookies-and-cocoa-sm.jpg" alt="Siblings sharing cookies and cocoa" loading="lazy" style="object-position: 50% 60%" /></figure>
+            <figure class="x-a"><img src="/images/work/z27-por03-lg.jpg" srcset="/images/work/z27-por03-sm.jpg 760w, /images/work/z27-por03-lg.jpg 1600w" sizes="(max-width: 980px) 60vw, 30vw" alt="A woman in a red top, beret and sunglasses, smiling big" style="object-position: 50% 30%" loading="lazy" /></figure>
+            <figure><img src="/images/work/z27-por06-lg.jpg" srcset="/images/work/z27-por06-sm.jpg 760w, /images/work/z27-por06-lg.jpg 1600w" sizes="(max-width: 980px) 40vw, 20vw" alt="A woman sitting cross-legged with a camera, laughing in autumn light" style="object-position: 50% 40%" loading="lazy" /></figure>
           </div>
           <div class="reveal">
-            <p class="kicker">Now booking · Christmas 2026</p>
-            <h2 class="h2" id="xmas-title">Christmas, <em>as we remember it.</em></h2>
-            <p>Family sessions in my decorated Vancouver studio: a fireplace living room, a cozy reading nook and a Christmas kitchen, styled and ready. Babies, kids, couples and grandparents all welcome.</p>
-            <div class="xmas-facts"><span><b>From $190</b></span><span>15, 30 or 60 minutes</span><span>Weekends in Nov &amp; Dec</span></div>
-            <a class="btn" href="/christmas/">See dates &amp; prices</a>
+            <p class="kicker">Now booking · New year 2027</p>
+            <h2 class="h2" id="ny-title">New year, <em>new portraits.</em></h2>
+            <p>Start the year with photos that look like you now. Relaxed portrait sessions around Vancouver, for a new profile picture, a new role, or simply a new chapter. Gently directed from start to finish.</p>
+            <div class="xmas-facts"><span><b>From $[price]</b></span><span>[length] minutes</span><span>January – February</span></div>
+            <a class="btn" href="#contact">Ask about a portrait</a>
           </div>
         </div>
       </section>
+
+
+      <section class="section" aria-labelledby="how-title">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <div>
+              <p class="kicker">How it works</p>
+              <h2 class="h2" id="how-title">Simple, <em>no pressure.</em></h2>
+            </div>
+          </div>
+          <ol class="steps reveal">
+            <li><span class="step-no">1</span><h3>Say hello</h3><p>Tell me what you have in mind. It's free, and a rough idea is plenty.</p></li>
+            <li><span class="step-no">2</span><h3>We plan it</h3><p>I'll get back to you within a day with ideas, a quote and dates that work.</p></li>
+            <li><span class="step-no">3</span><h3>The shoot</h3><p>Relaxed and guided, then your edited photographs arrive in your own private online gallery.</p></li>
+          </ol>
+        </div>
+      </section>
+
+      
 
       <!-- Work -->
       <section class="section" id="work" aria-labelledby="work-title">
@@ -254,11 +313,11 @@
             <p class="lede">A selection of recent sessions around Vancouver. Tap any set to see more.</p>
           </div>
           <div class="work-grid reveal" id="work-grid">
-            <button class="tile t1" type="button" data-set="portraits"><img src="/images/work/edsc1995-lg.jpg" alt="" loading="lazy" style="object-position: 50% 25%" /><span class="tile-label"><strong>Portraits</strong><span>View set</span></span></button>
-            <button class="tile t2" type="button" data-set="editorial"><img src="/images/work/edsc03932-sm.jpg" alt="" loading="lazy" style="object-position: 50% 25%" /><span class="tile-label"><strong>Editorial &amp; styled</strong><span>View set</span></span></button>
-            <button class="tile t3" type="button" data-set="golden"><img src="/images/work/edsc00512-sm.jpg" alt="" loading="lazy" style="object-position: 50% 30%" /><span class="tile-label"><strong>Golden hour</strong><span>View set</span></span></button>
-            <button class="tile t4" type="button" data-set="period"><img src="/images/work/edsc09469-sm.jpg" alt="" loading="lazy" style="object-position: 50% 25%" /><span class="tile-label"><strong>Character &amp; costume</strong><span>View set</span></span></button>
-            <button class="tile t5" type="button" data-set="events"><img src="/images/work/edsc05121-sm.jpg" alt="" loading="lazy" style="object-position: 50% 30%" /><span class="tile-label"><strong>Events &amp; shows</strong><span>View set</span></span></button>
+            <button class="tile t1" type="button" data-set="portraits"><img src="/images/work/z27-por09-lg.jpg" alt="" loading="lazy" style="object-position: 50% 30%" /><span class="tile-label"><strong>Portraits</strong><span>View set</span></span></button>
+            <button class="tile t2" type="button" data-set="editorial"><img src="/images/work/z27-edt02-sm.jpg" alt="" loading="lazy" style="object-position: 50% 25%" /><span class="tile-label"><strong>Editorial &amp; styled</strong><span>View set</span></span></button>
+            <button class="tile t3" type="button" data-set="golden"><img src="/images/work/z27-edt01-sm.jpg" alt="" loading="lazy" style="object-position: 50% 55%" /><span class="tile-label"><strong>Golden hour</strong><span>View set</span></span></button>
+            <button class="tile t4" type="button" data-set="period"><img src="/images/work/z27-edt08-sm.jpg" alt="" loading="lazy" style="object-position: 50% 25%" /><span class="tile-label"><strong>Character &amp; costume</strong><span>View set</span></span></button>
+            <button class="tile t5" type="button" data-set="events"><img src="/images/work/z27-evt01-sm.jpg" alt="" loading="lazy" style="object-position: 50% 30%" /><span class="tile-label"><strong>Events &amp; shows</strong><span>View set</span></span></button>
             <a class="tile t6" href="/christmas/"><img src="/images/work/l614-sm.jpg" alt="" loading="lazy" style="object-position: 50% 45%" /><span class="tile-label"><strong>Families · Christmas 2026</strong><span>See the collection →</span></span></a>
           </div>
         </div>
@@ -300,20 +359,46 @@
         </div>
       </section>
 
+      <!-- Live event photos (new) -->
+      <section class="live section" id="live" aria-labelledby="live-title">
+        <div class="wrap live-grid">
+          <div class="reveal">
+            <p class="kicker">New · Live event photos</p>
+            <h2 class="h2" id="live-title">Your guests' photos, <em>before the party ends.</em></h2>
+            <p class="lede">I photograph your event and every shot lands in a live online album within a minute. Guests scan one QR code, pick the photos they're in and download them, free for your guests or paid, your choice.</p>
+            <ol class="live-steps">
+              <li><b>Scan</b><span>One sign at the door. No app.</span></li>
+              <li><b>Find yourself</b><span>Photos appear within a minute.</span></li>
+              <li><b>Download</b><span>Full size, no watermark.</span></li>
+            </ol>
+            <p class="note">Proudly volunteering at Vancouver non-profit events.</p>
+            <a class="btn" href="#contact" data-service="Event coverage">Ask about your event</a>
+          </div>
+          <div class="live-visual reveal">
+            <img src="/images/work/l704-sm.jpg" alt="Guests on stage at a community event" loading="lazy" />
+            <img src="/images/work/l714-sm.jpg" alt="A model on a runway at a fashion show" loading="lazy" />
+            <div class="live-qr"><img src="/images/live-now-qr.svg" alt="QR code that opens the live event album" /><span>Find your photos</span></div>
+          </div>
+        </div>
+      </section>
+
       <!-- How it works -->
-      <section class="section" aria-labelledby="how-title">
+      
+
+      <!-- Reviews (fill with real reviews from Christmas clients) -->
+      <section class="reviews section" aria-labelledby="reviews-title">
         <div class="wrap">
           <div class="section-head reveal">
             <div>
-              <p class="kicker">How it works</p>
-              <h2 class="h2" id="how-title">Simple, <em>no pressure.</em></h2>
+              <p class="kicker">Kind words</p>
+              <h2 class="h2" id="reviews-title">From this Christmas's <em>families.</em></h2>
             </div>
           </div>
-          <ol class="steps reveal">
-            <li><span class="step-no">1</span><h3>Say hello</h3><p>Tell me what you have in mind. It's free, and a rough idea is plenty.</p></li>
-            <li><span class="step-no">2</span><h3>We plan it</h3><p>I'll get back to you within a day with ideas, a quote and dates that work.</p></li>
-            <li><span class="step-no">3</span><h3>The shoot</h3><p>Relaxed and guided, then your edited photographs arrive in your own private online gallery.</p></li>
-          </ol>
+          <div class="review-list reveal">
+            <blockquote class="review"><p>[A real review from a Christmas 2026 client goes here.]</p><footer>[Client name] · Christmas 2026</footer></blockquote>
+            <blockquote class="review"><p>[A real review from a Christmas 2026 client goes here.]</p><footer>[Client name] · Christmas 2026</footer></blockquote>
+            <blockquote class="review"><p>[A real review from a Christmas 2026 client goes here.]</p><footer>[Client name] · Christmas 2026</footer></blockquote>
+          </div>
         </div>
       </section>
 
@@ -329,6 +414,7 @@
               <li><span>Based in</span>Vancouver, BC · happy to travel nearby</li>
               <li><span>Instagram</span><a href="https://instagram.com/zakarymaxamed" target="_blank" rel="noopener">@zakarymaxamed</a></li>
               <li><span>Christmas</span><a href="/christmas/">Family sessions from $190</a></li>
+              <li><span>Live events</span><a href="#live">Photos for your guests, in minutes</a></li>
             </ul>
           </div>
           <form class="form reveal" id="booking" action="https://formsubmit.co/99d771edb12d7b8e0b9256b9e724d7f9" method="POST">
@@ -376,7 +462,7 @@
 
     <footer class="footer">
       <span>© <span id="year">2026</span> Zako Studio · Zakary Maxamed Photography</span>
-      <span>Vancouver, BC · <a href="https://instagram.com/zakarymaxamed" target="_blank" rel="noopener">@zakarymaxamed</a> · <a href="/christmas/">Christmas sessions</a></span>
+      <span>Vancouver, BC · <a href="https://instagram.com/zakarymaxamed" target="_blank" rel="noopener">@zakarymaxamed</a> · <a href="/christmas/">Christmas sessions</a> · <a href="#live">Live events</a> · <a href="/gallery/">Your gallery</a></span>
     </footer>
 
     <dialog class="lightbox" id="lightbox" aria-labelledby="lb-title">
@@ -419,11 +505,11 @@
         // Galleries
         const W = (n) => `/images/work/${n}-lg.jpg`;
         const sets = {
-          portraits: { title: "Portraits", photos: ["edsc1995", "edsc8223", "edsc8221", "edsc1459", "edsc1521", "edsc1525", "edsc2008", "edsc6832", "edsc7079", "edsc02515", "edsc04754", "edsc07901", "edsc08038"] },
-          editorial: { title: "Editorial & styled", photos: ["edsc03932", "edsc03923", "edsc039292", "edsc03936", "edsc03938", "edsc03929", "edsc02326", "edsc02298", "edsc02306", "edsc02325", "edsc03309", "edsc03624", "edsc03640", "edsc03661", "edsc03693", "edsc04257", "edsc04351", "edsc04379", "edsc04421", "edsc04423", "edsc04429"] },
-          golden: { title: "Golden hour", photos: ["edsc00512", "edsc00434", "edsc00504", "edsc07981", "edsc08980"] },
-          period: { title: "Character & costume", photos: ["edsc09469", "edsc09308", "edsc09315", "edsc09332", "edsc09435", "edsc09447", "edsc09556", "edsc09292", "edsc09302", "edsc00961", "edsc00967", "edsc01103", "edsc01107", "edsc01174"] },
-          events: { title: "Events & shows", photos: ["edsc05121", "edsc05125", "edsc05135", "edsc05246", "edsc01111", "edsc01159", "edsc01177"] }
+          portraits: { title: "Portraits", photos: ["z27-por09", "z27-por03", "z27-por06", "edsc1995", "edsc8223", "edsc8221", "edsc1459", "edsc1521", "edsc1525", "edsc2008", "edsc6832", "edsc7079", "edsc02515", "edsc04754", "edsc07901", "edsc08038"] },
+          editorial: { title: "Editorial & styled", photos: ["z27-edt02", "edsc03932", "edsc03923", "edsc039292", "edsc03936", "edsc03938", "edsc03929", "edsc02326", "edsc02298", "edsc02306", "edsc02325", "edsc03309", "edsc03624", "edsc03640", "edsc03661", "edsc03693", "edsc04257", "edsc04351", "edsc04379", "edsc04421", "edsc04423", "edsc04429"] },
+          golden: { title: "Golden hour", photos: ["z27-edt01", "edsc00512", "edsc00434", "edsc00504", "edsc07981", "edsc08980"] },
+          period: { title: "Character & costume", photos: ["z27-edt08", "edsc09469", "edsc09308", "edsc09315", "edsc09332", "edsc09435", "edsc09447", "edsc09556", "edsc09292", "edsc09302", "edsc00961", "edsc00967", "edsc01103", "edsc01107", "edsc01174"] },
+          events: { title: "Events & shows", photos: ["z27-evt01", "edsc05121", "edsc05125", "edsc05135", "edsc05246", "edsc01111", "edsc01159", "edsc01177"] }
         };
         const lb = document.getElementById("lightbox"), img = document.getElementById("lb-img");
         let list = [], i = 0;
