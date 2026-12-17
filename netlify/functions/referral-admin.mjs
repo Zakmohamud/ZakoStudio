@@ -135,6 +135,9 @@ export default async function handler(request) {
             files[v] = { parts: f.parts, size: f.size, type };
           }
         }
+        // Re-read just before saving so a photo recorded meanwhile isn't overwritten.
+        const latest = (await readGallery(g.id)) || g;
+        g.photos = latest.photos;
         g.photos = [...(g.photos || []).filter((x) => x.id !== ph.id),
           { id: ph.id, name: cleanText(ph.name, 120), w: Number(ph.w) || 0, h: Number(ph.h) || 0, files, addedAt: new Date().toISOString() }];
         await writeGallery(g);
@@ -149,6 +152,21 @@ export default async function handler(request) {
         g.photos = (g.photos || []).filter((x) => x.id !== body.photo);
         await writeGallery(g);
         return jsonResponse(200, { photoCount: g.photos.length });
+      }
+
+      case "removeDuplicatePhotos": {
+        // Same file name uploaded more than once: keep the first copy, delete the rest.
+        const g = await readGallery(body.id);
+        if (!g) return jsonResponse(404, { message: "Gallery not found." });
+        const seen = new Set(), keep = [], extra = [];
+        for (const ph of g.photos || []) {
+          const key = (ph.name || "").toLowerCase();
+          if (key && seen.has(key)) extra.push(ph); else { seen.add(key); keep.push(ph); }
+        }
+        for (const ph of extra) await deletePhotoFiles(g.id, ph).catch(() => {});
+        g.photos = keep;
+        await writeGallery(g);
+        return jsonResponse(200, { removed: extra.length, photoCount: keep.length });
       }
 
       case "deleteGallery": {
