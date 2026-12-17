@@ -152,15 +152,12 @@ test("dollar-amount codes take a fixed amount off every package", async () => {
   assert.equal(res.status, 400);
 });
 
-test("session days default to pending weekends, and can be edited", async () => {
+test("session days default to pending every day, and can be edited", async () => {
   let res = await schedule(new Request("https://x.test/api/schedule"));
   let body = await res.json();
   assert.ok(body.days.length > 0);
-  for (const d of body.days) {
-    const wd = new Date(`${d.date}T12:00:00Z`).getUTCDay();
-    assert.ok(wd === 0 || wd === 6, "weekends only");
-    assert.equal(d.status, "pending");
-  }
+  for (const d of body.days) assert.equal(d.status, "pending");
+  if (body.days.length >= 7) assert.ok(body.days.some((d) => ![0, 6].includes(new Date(`${d.date}T12:00:00Z`).getUTCDay())), "weekdays included");
   assert.equal(body.depositPercent, 50);
 
   res = await adminCall({ action: "saveDay", date: "2030-12-07", start: 600, end: 780, status: "secured" });
@@ -320,6 +317,12 @@ test("studio days: weekends always show, plus days you add; removed weekends sta
   // Turning automatic weekends off leaves only your own days.
   days = sessionDays({ ...base, autoWeekends: false, days: [{ date: "2026-11-25", start: 960, end: 1140, status: "secured" }] }, "2026-11-17");
   assert.deepEqual(days.map((d) => d.date), ["2026-11-25"]);
+});
+
+test("studio days: every-day mode offers each day until the season end, minus removed days", async () => {
+  const { sessionDays } = await import("../netlify/lib/referrals.mjs");
+  const days = sessionDays({ seasonEnd: "2026-12-22", defaultStart: 600, defaultEnd: 840, autoDays: "every", hiddenDays: ["2026-12-20"] }, "2026-12-17");
+  assert.deepEqual(days.map((d) => d.date), ["2026-12-18", "2026-12-19", "2026-12-21", "2026-12-22"]);
 });
 
 test("visitor tracking: live visits are counted even without Netlify's CONTEXT variable", async () => {

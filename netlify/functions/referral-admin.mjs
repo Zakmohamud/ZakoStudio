@@ -398,6 +398,7 @@ export default async function handler(request) {
           settings.seasonEnd = body.seasonEnd;
         }
         if (body.autoWeekends !== undefined) settings.autoWeekends = Boolean(body.autoWeekends);
+        if (body.autoDays !== undefined) settings.autoDays = body.autoDays === "weekends" ? "weekends" : "every";
         if (body.restoreHidden) settings.hiddenDays = [];
         await writeSettings(settings);
         return jsonResponse(200, { settings, days: sessionDays(settings) });

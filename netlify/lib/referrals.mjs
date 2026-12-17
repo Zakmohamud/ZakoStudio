@@ -31,13 +31,14 @@ export const DEFAULT_SETTINGS = {
   durations: { quick: 15, mini: 30, extended: 60 },
   defaultStart: 10 * 60,
   defaultEnd: 14 * 60,
-  seasonEnd: "2026-12-20",
+  seasonEnd: "2027-01-31",
   // Client emails
   studioAddress: "1909 Lilac Dr, Surrey, BC V4A 6C7",
   paymentEmail: "zakotarastudio@gmail.com",
   balanceDue: "After your session, by Interac e-Transfer to zakotarastudio@gmail.com",
-  // Every weekend until seasonEnd is offered as "pending" unless autoWeekends is off.
+  // Every day (or every weekend) until seasonEnd is offered as "pending" unless autoWeekends is off.
   autoWeekends: true,
+  autoDays: "every", // "every" or "weekends"
   // Days you added or changed yourself (any day of the week, pending or secured).
   days: null,
   // Automatic weekend days you removed.
@@ -47,6 +48,8 @@ export const DEFAULT_SETTINGS = {
 export async function readSettings() {
   const store = await openStore(SETTINGS_STORE);
   const saved = (await store.get("christmas", { type: "json" })) || {};
+  // Dec 2026 switch to every day: extend the old Dec 20 end into January, once.
+  if (saved.autoDays === undefined && saved.seasonEnd && saved.seasonEnd <= "2026-12-31") saved.seasonEnd = DEFAULT_SETTINGS.seasonEnd;
   // The balance is paid after the shoot: replace the old "upon confirmation" wording.
   if (/^upon receiving this confirmation/i.test(saved.balanceDue || "")) delete saved.balanceDue;
   return {
@@ -74,7 +77,7 @@ export function sessionDays(settings, today = vancouverToday()) {
   if (settings.autoWeekends !== false && isISODate(settings.seasonEnd)) {
     for (let d = addDays(today, 1); d <= settings.seasonEnd; d = addDays(d, 1)) {
       const wd = new Date(`${d}T12:00:00Z`).getUTCDay();
-      if ((wd === 0 || wd === 6) && !hidden.has(d)) {
+      if ((settings.autoDays === "every" || wd === 0 || wd === 6) && !hidden.has(d)) {
         byDate.set(d, { date: d, start: settings.defaultStart, end: settings.defaultEnd, status: "pending", auto: true });
       }
     }

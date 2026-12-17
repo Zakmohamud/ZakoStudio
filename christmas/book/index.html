@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#F5F0E7" />
     <title>Reserve your Christmas session — Zako Studio</title>
-    <meta name="description" content="Reserve a Christmas family photography session in South Surrey. Choose your experience, an available weekend time and send your request." />
+    <meta name="description" content="Reserve a Christmas family photography session in South Surrey. Choose your experience, an available time and send your request." />
     <link rel="icon" type="image/png" href="/images/zako-studio-logo-trim.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -274,7 +274,7 @@
             <!-- Step 2 -->
             <section id="step-2" aria-labelledby="t2" hidden>
               <h2 class="panel-title" id="t2">Select a date and time</h2>
-              <p class="panel-sub" id="date-sub">Weekend sessions in South Surrey. Only times still open for your experience are shown.</p>
+              <p class="panel-sub" id="date-sub">Sessions in South Surrey, any day of the week. Only times still open for your experience are shown.</p>
               <div id="date-list"><p class="fine" role="status">Loading available dates…</p></div>
               <p class="fine legend" id="pending-legend" hidden>* I’m confirming studio hours for these dates. Request your time and I’ll confirm it before you pay anything.</p>
               <div id="time-block" hidden>
@@ -368,7 +368,7 @@
           $("loc-helper").textContent = C.locations[state.loc].helper;
           $("date-sub").textContent = state.loc === "home"
             ? "Pick the day and time that suits you best. I’ll confirm it with you within a day."
-            : "Weekend sessions in South Surrey. Only times still open for your experience are shown.";
+            : "Sessions in South Surrey, any day of the week. Only times still open for your experience are shown.";
           $("exp-options").innerHTML = Object.entries(C.packages).map(([id, p]) => `
             <button type="button" class="exp-option" data-id="${id}" aria-pressed="${state.pkg === id}">
               <img src="${p.photo}-sm.jpg" alt="" loading="lazy"${p.focus ? ` style="object-position: ${p.focus}"` : ""} />
