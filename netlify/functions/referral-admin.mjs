@@ -135,6 +135,9 @@ export default async function handler(request) {
             files[v] = { parts: f.parts, size: f.size, type };
           }
         }
+        // Re-read just before saving so a photo recorded meanwhile isn't overwritten.
+        const latest = (await readGallery(g.id)) || g;
+        g.photos = latest.photos;
         g.photos = [...(g.photos || []).filter((x) => x.id !== ph.id),
           { id: ph.id, name: cleanText(ph.name, 120), w: Number(ph.w) || 0, h: Number(ph.h) || 0, files, addedAt: new Date().toISOString() }];
         await writeGallery(g);

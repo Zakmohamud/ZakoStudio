@@ -1393,10 +1393,18 @@
       }
       async function uploadFiles(g, files, box) {
         if (!files.length) return;
-        const thumbs = box.querySelector("[data-thumbs]");
-        const slots = files.map((f) => { const fig = document.createElement("figure"); fig.className = "up"; fig.innerHTML = `<div class="up">Waiting…</div>`; thumbs.append(fig); return fig; });
+        // Skip photos already in this gallery (same file name), so dropping the whole folder again only adds the missing ones.
+        const have = new Set((g.photos || []).map((p) => p.name));
+        const skipped = files.filter((f) => have.has(f.name)).length;
+        files = files.filter((f) => !have.has(f.name));
+        if (!files.length) { galNote(`All ${skipped} photo${skipped === 1 ? " is" : "s are"} already in this gallery.`, "ok"); return; }
+        const thumbsBox = box.querySelector("[data-thumbs]");
+        // Record photos in the gallery one at a time: two saves at once overwrote each other and photos went missing.
+        let saveChain = Promise.resolve();
+        const savePhoto = (payload) => { const run = saveChain.then(() => api(payload)); saveChain = run.catch(() => {}); return run; };
+        const slots = files.map((f) => { const fig = document.createElement("figure"); fig.className = "up"; fig.innerHTML = `<div class="up">Waiting…</div>`; thumbsBox.append(fig); return fig; });
         let done = 0, failed = 0, i = 0;
-        galNote(`Uploading ${files.length} photo${files.length === 1 ? "" : "s"}… keep this page open.`);
+        galNote(`Uploading ${files.length} photo${files.length === 1 ? "" : "s"}${skipped ? ` (${skipped} already in the gallery, skipped)` : ""}… keep this page open.`);
         const worker = async () => {
           while (i < files.length) {
             const k = i++, f = files[k], fig = slots[k];
@@ -1408,7 +1416,7 @@
               const dest = await api({ action: "galleryUploadUrls", id: g.id, photo: pid });
               const u = dest.r2 ? dest.urls : {};
               const filesMeta = { thumb: await putFile(g, pid, "thumb", thumb.blob, u.thumb), web: await putFile(g, pid, "web", web.blob, u.web), full: await putFile(g, pid, "full", f, u.full) };
-              await api({ action: "addGalleryPhoto", id: g.id, photo: { id: pid, name: f.name, w: thumb.w, h: thumb.h, files: filesMeta } });
+              await savePhoto({ action: "addGalleryPhoto", id: g.id, photo: { id: pid, name: f.name, w: thumb.w, h: thumb.h, files: filesMeta } });
               fig.querySelector(".up")?.remove(); done++;
             } catch (e) { failed++; fig.innerHTML = `<div class="up" style="color:var(--red)">Failed: ${esc(f.name)}</div>`; }
             galNote(`Uploaded ${done} of ${files.length}${failed ? ` · ${failed} failed` : ""}…`);
