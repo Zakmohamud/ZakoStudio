@@ -1281,7 +1281,7 @@
               <div class="actions">${g.published ? '<span class="pill on">Visible to client</span>' : '<span class="pill off">Hidden from client</span>'}${feeNote}
                 <button class="btn ghost small" data-gact="toggle">${isOpen ? "Close" : "Manage"}</button>
                 <button class="btn ghost small" data-gact="qr">QR card</button>
-                <button class="btn ghost small" data-gact="copy">Copy link</button>
+                <button class="btn ghost small" data-gact="copy">Copy link</button>${(() => { const n = (g.photos || []).length - new Set((g.photos || []).map((p) => (p.name || "").toLowerCase())).size; return n > 0 ? `<button class="btn small red" data-gact="dedupe">Remove ${n} duplicate${n === 1 ? "" : "s"}</button>` : ""; })()}
                 <a class="btn ghost small" style="display:inline-flex;align-items:center;text-decoration:none" href="${galLink(g)}${g.pin ? "" : ""}" target="_blank" rel="noopener">View as client</a></div></div>
             ${isOpen ? `<div class="gal-body">
               <div class="gal-settings">
@@ -1327,6 +1327,12 @@
 
       async function galAction(g, act, box) {
         try {
+          if (act === "dedupe") {
+            if (!confirm("Remove photos that were uploaded more than once? One copy of each stays in the gallery.")) return;
+            const r = await api({ action: "removeDuplicatePhotos", id: g.id });
+            galNote(`Removed ${r.removed} duplicate${r.removed === 1 ? "" : "s"}. ${r.photoCount} photos in the gallery.`, "ok");
+            return loadGalleries();
+          }
           if (act === "toggle") { openGallery = openGallery === g.id ? null : g.id; return renderGalleries(); }
           if (act === "copy") { await navigator.clipboard.writeText(galLink(g)); return galNote(`Link copied${g.pin ? ` (PIN ${g.pin})` : ""}.`, "ok"); }
           if (act === "qr") return showQr(g);
@@ -1394,9 +1400,9 @@
       async function uploadFiles(g, files, box) {
         if (!files.length) return;
         // Skip photos already in this gallery (same file name), so dropping the whole folder again only adds the missing ones.
-        const have = new Set((g.photos || []).map((p) => p.name));
-        const skipped = files.filter((f) => have.has(f.name)).length;
-        files = files.filter((f) => !have.has(f.name));
+        const have = new Set((g.photos || []).map((p) => (p.name || "").toLowerCase()));
+        const skipped = files.filter((f) => have.has(f.name.toLowerCase())).length;
+        files = files.filter((f) => !have.has(f.name.toLowerCase()));
         if (!files.length) { galNote(`All ${skipped} photo${skipped === 1 ? " is" : "s are"} already in this gallery.`, "ok"); return; }
         const thumbsBox = box.querySelector("[data-thumbs]");
         // Record photos in the gallery one at a time: two saves at once overwrote each other and photos went missing.

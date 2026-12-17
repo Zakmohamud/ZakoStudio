@@ -154,6 +154,21 @@ export default async function handler(request) {
         return jsonResponse(200, { photoCount: g.photos.length });
       }
 
+      case "removeDuplicatePhotos": {
+        // Same file name uploaded more than once: keep the first copy, delete the rest.
+        const g = await readGallery(body.id);
+        if (!g) return jsonResponse(404, { message: "Gallery not found." });
+        const seen = new Set(), keep = [], extra = [];
+        for (const ph of g.photos || []) {
+          const key = (ph.name || "").toLowerCase();
+          if (key && seen.has(key)) extra.push(ph); else { seen.add(key); keep.push(ph); }
+        }
+        for (const ph of extra) await deletePhotoFiles(g.id, ph).catch(() => {});
+        g.photos = keep;
+        await writeGallery(g);
+        return jsonResponse(200, { removed: extra.length, photoCount: keep.length });
+      }
+
       case "deleteGallery": {
         const g = await readGallery(body.id);
         if (!g) return jsonResponse(404, { message: "Gallery not found." });
