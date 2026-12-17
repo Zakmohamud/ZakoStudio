@@ -274,10 +274,10 @@
           <div class="stats" id="money-stats"></div>
           <p class="muted">Clients can only pick times on these days, inside these hours. <strong>Pending</strong> days aren’t rented yet: clients can still send requests, and the request says the studio is waiting on confirmation. Marking a day <strong>Secured</strong> counts its rental cost.</p>
           <form class="block-form" id="auto-form" style="margin-bottom:14px">
-            <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="au-on" /> Show every Saturday &amp; Sunday as pending (people can ask)</label>
+            <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="au-on" /> Show <select id="au-mode" style="width:auto"><option value="every">every day</option><option value="weekends">every Saturday &amp; Sunday</option></select> as pending (people can ask)</label>
             <label>Until<input type="date" id="au-end" required /></label>
             <button class="btn ghost small" type="submit">Save</button>
-            <button class="linkish" type="button" id="au-restore" hidden>Bring back removed weekends</button>
+            <button class="linkish" type="button" id="au-restore" hidden>Bring back removed days</button>
           </form>
           <form class="block-form" id="day-form">
             <label>Date<input type="date" id="dy-date" required /></label>
@@ -593,17 +593,18 @@
             <td>${clock(r.d.start)} – ${clock(r.d.end)} <span class="muted">(${r.hours} h)</span></td>
             <td>${r.requests || '<span class="muted">0</span>'}${r.booked.length ? ` · <b>${r.booked.length} booked</b>` : ""}</td>
             <td>${money(r.rent)}</td>
-            <td>${actions(r.d)}${r.d.auto ? ' <span class="muted" style="font-size:12px">auto weekend</span>' : ""}</td></tr>${editor(r.d, 5)}`).join("")
+            <td>${actions(r.d)}${r.d.auto ? ' <span class="muted" style="font-size:12px">auto</span>' : ""}</td></tr>${editor(r.d, 5)}`).join("")
           : '<tr><td colspan="5" class="muted">No pending days.</td></tr>';
         if (!document.activeElement?.closest("#auto-form")) {
           $("au-on").checked = s.autoWeekends !== false;
           $("au-end").value = s.seasonEnd || "";
+          $("au-mode").value = s.autoDays === "weekends" ? "weekends" : "every";
         }
         const hiddenCount = (s.hiddenDays || []).length;
         $("au-restore").hidden = !hiddenCount;
-        $("au-restore").textContent = `Bring back ${hiddenCount} removed weekend${hiddenCount === 1 ? "" : "s"}`;
+        $("au-restore").textContent = `Bring back ${hiddenCount} removed day${hiddenCount === 1 ? "" : "s"}`;
         $("days-note").textContent = s.autoWeekends !== false
-          ? "Weekends appear automatically as pending. Add any other day above, mark days secured once you’ve rented the studio, or remove a weekend you can’t do."
+          ? `${s.autoDays === "weekends" ? "Weekends" : "Every day"} until the date above appear${s.autoDays === "weekends" ? "" : "s"} automatically as pending. Mark days secured once you’ve rented the studio, change a day’s hours, or remove a day you can’t do.`
           : "Only the days you’ve added are shown on the booking page.";
 
         // Money summary (upcoming)
@@ -1235,7 +1236,7 @@
       $("auto-form").addEventListener("submit", async (event) => {
         event.preventDefault();
         try {
-          settingsData = await api({ action: "saveAutoDays", autoWeekends: $("au-on").checked, seasonEnd: $("au-end").value });
+          settingsData = await api({ action: "saveAutoDays", autoWeekends: $("au-on").checked, autoDays: $("au-mode").value, seasonEnd: $("au-end").value });
           document.activeElement?.blur();
           renderSettings();
           $("day-message").textContent = "Saved. The booking page shows the updated dates now.";
