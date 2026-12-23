@@ -58,7 +58,8 @@
   .progress.on { display: block; }
   footer { text-align: center; padding: 30px 20px 50px; color: var(--soft); font-size: 13px; border-top: 1px solid var(--line); }
   footer .serif { font-style: italic; font-size: 18px; color: var(--ink); display: block; margin-bottom: 4px; }
-  footer a { color: var(--ink); text-underline-offset: 3px; }
+  footer a { color: var(--ink); text-decoration: none; transition: color .15s; }
+  footer a:hover, footer a:focus-visible { color: var(--cranberry, #812E2B); }
   @media (max-width: 600px) { .grid { columns: 2; column-gap: 6px; } .tile { margin-bottom: 6px; } .lb .stage { padding: 0 6px; } .lb .nav { display: none; } }
   /* cover: the first screen a client sees, one photo with their name and a button into the album */
   body.covered header.top, body.covered footer { display: none; }
@@ -76,7 +77,8 @@
   .cover .enter { margin-top: 10px; display: inline-flex; justify-content: center; align-items: center; gap: 12px; min-height: 52px; padding: 0 34px; border: 0; background: var(--ivory); color: var(--forest); font: 500 14px Jost, sans-serif; letter-spacing: .18em; text-transform: uppercase; cursor: pointer; }
   .cover .enter:hover { background: #fff; }
   .cover .credit { margin-top: 6px; font-size: 13px; line-height: 1.7; color: rgba(245,240,231,.82); }
-  .cover .credit a { color: inherit; text-underline-offset: 3px; }
+  .cover .credit a { color: #F5F0E7; text-decoration: none; transition: color .15s; }
+  .cover .credit a:hover, .cover .credit a:focus-visible { color: #E2D3B0; }
   @keyframes cover-in { from { transform: scale(1.04); opacity: .4; } }
   @media (max-width: 600px) { .cover > img { object-position: 42% center; } .cover .cbody { align-items: stretch; } .cover .enter { width: 100%; } }
   @media (prefers-reduced-motion: reduce) { .tile img { transition: none; } .cover > img { animation: none; } }
