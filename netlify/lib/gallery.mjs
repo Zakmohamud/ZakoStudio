@@ -14,7 +14,7 @@ export { r2Enabled };
 
 export const CHUNK_BYTES = 4 * 1024 * 1024;
 export const VARIANTS = ["thumb", "web", "full"];
-export const MAX_PHOTOS = 150;
+export const MAX_PHOTOS = 2000;
 
 const ID_RE = /^[A-Za-z0-9_-]{16,40}$/;
 export const isId = (v) => typeof v === "string" && ID_RE.test(v);

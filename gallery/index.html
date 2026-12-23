@@ -184,22 +184,42 @@
     end.setUint32(0, 0x06054b50, true); end.setUint16(8, entries.length, true); end.setUint16(10, entries.length, true); end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
     return new Blob([...parts, ...central, end.buffer], { type: "application/zip" });
   }
+  // Big galleries download as several .zip parts (about 1 GB each), so phones and laptops don't run out of memory.
+  const PART_BYTES = 1000 * 1024 * 1024;
   async function downloadAll() {
     const btn = $("dl-all"); btn.disabled = true; const prog = $("progress"); prog.classList.add("on");
-    const entries = []; const used = new Set();
+    const all = G.photos, used = new Set();
+    // Plan the parts from known sizes (unknown sizes count as 12 MB).
+    const plan = []; let cur = [], bytes = 0;
+    for (const p of all) {
+      const sz = p.size || 12 * 1024 * 1024;
+      if (cur.length && bytes + sz > PART_BYTES) { plan.push(cur); cur = []; bytes = 0; }
+      cur.push(p); bytes += sz;
+    }
+    if (cur.length) plan.push(cur);
+    const base = `${G.clientName} – Zako Studio ${G.title}`.replace(/[\\/:*?"<>|]+/g, "");
+    let n = 0;
     try {
-      for (let i = 0; i < G.photos.length; i++) {
-        const p = G.photos[i]; prog.textContent = `Preparing your photographs… ${i + 1} of ${G.photos.length}`;
-        const blob = await (await fetch(fileUrl(p, "full"))).blob();
-        const u8 = new Uint8Array(await blob.arrayBuffer());
-        let name = (p.name || `photo-${i + 1}.jpg`).replace(/[\\/:*?"<>|]+/g, "_"); while (used.has(name)) name = name.replace(/(\.\w+)?$/, "-" + i + "$1"); used.add(name);
-        entries.push({ name, blob, size: u8.length, crc: crc32(u8) });
+      for (let part = 0; part < plan.length; part++) {
+        const entries = [];
+        for (const p of plan[part]) {
+          n++;
+          prog.textContent = `Preparing your photographs… ${n} of ${all.length}${plan.length > 1 ? ` (part ${part + 1} of ${plan.length})` : ""}`;
+          const blob = await (await fetch(fileUrl(p, "full"))).blob();
+          const u8 = new Uint8Array(await blob.arrayBuffer());
+          let name = (p.name || `photo-${n}.jpg`).replace(/[\\/:*?"<>|]+/g, "_"); while (used.has(name)) name = name.replace(/(\.\w+)?$/, "-" + n + "$1"); used.add(name);
+          entries.push({ name, blob, size: u8.length, crc: crc32(u8) });
+        }
+        const url = URL.createObjectURL(zip(entries));
+        const a = document.createElement("a"); a.href = url;
+        a.download = plan.length > 1 ? `${base} – part ${part + 1} of ${plan.length}.zip` : `${base}.zip`;
+        document.body.append(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        entries.length = 0;
       }
-      const a = document.createElement("a"); a.href = URL.createObjectURL(zip(entries));
-      a.download = `${G.clientName} – Zako Studio ${G.title}.zip`.replace(/[\\/:*?"<>|]+/g, ""); document.body.append(a); a.click(); a.remove();
-      prog.textContent = "Download started. Keep a copy somewhere safe.";
+      prog.textContent = plan.length > 1 ? `All ${plan.length} parts downloaded. Keep a copy somewhere safe.` : "Download started. Keep a copy somewhere safe.";
     } catch { prog.textContent = "Something went wrong. Please try again, or download photos one by one."; }
-    btn.disabled = false; setTimeout(() => prog.classList.remove("on"), 4000);
+    btn.disabled = false; setTimeout(() => prog.classList.remove("on"), 6000);
   }
 
   load();

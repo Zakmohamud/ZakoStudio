@@ -1368,13 +1368,24 @@
       });
 
       // ---- uploads: the browser makes the thumbnail and web copies; the full export is sent in 4 MB parts ----
-      async function resized(file, long, quality) {
+      // Decode each photo once, make both smaller copies from it, then free the memory straight away.
+      // (Decoding twice and never freeing the full-size image is what made big uploads crash the browser.)
+      async function makeCopies(file) {
         const bmp = await createImageBitmap(file);
-        const k = Math.min(1, long / Math.max(bmp.width, bmp.height));
-        const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
-        c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
-        const blob = await new Promise((ok) => c.toBlob(ok, "image/jpeg", quality));
-        return { blob, w: bmp.width, h: bmp.height };
+        const w = bmp.width, h = bmp.height;
+        const shrink = async (long, quality) => {
+          const k = Math.min(1, long / Math.max(w, h));
+          const c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(h * k);
+          c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+          const blob = await new Promise((ok) => c.toBlob(ok, "image/jpeg", quality));
+          c.width = c.height = 0;
+          if (!blob) throw new Error("Couldn't read this photo.");
+          return blob;
+        };
+        try {
+          const web = await shrink(2048, 0.86), thumb = await shrink(700, 0.8);
+          return { web, thumb, w, h };
+        } finally { bmp.close?.(); }
       }
       async function putFile(g, pid, v, blob, r2url) {
         if (r2url) {
@@ -1410,27 +1421,36 @@
         let saveChain = Promise.resolve();
         const savePhoto = (payload) => { const run = saveChain.then(() => api(payload)); saveChain = run.catch(() => {}); return run; };
         const slots = files.map((f) => { const fig = document.createElement("figure"); fig.className = "up"; fig.innerHTML = `<div class="up">Waiting…</div>`; thumbsBox.append(fig); return fig; });
-        let done = 0, failed = 0, i = 0;
+        let done = 0, failed = 0, i = 0, stopped = "";
+        const warnLeave = (e) => { e.preventDefault(); e.returnValue = ""; };
+        window.addEventListener("beforeunload", warnLeave);
         galNote(`Uploading ${files.length} photo${files.length === 1 ? "" : "s"}${skipped ? ` (${skipped} already in the gallery, skipped)` : ""}… keep this page open.`);
         const worker = async () => {
-          while (i < files.length) {
+          while (i < files.length && !stopped) {
             const k = i++, f = files[k], fig = slots[k];
             try {
               fig.innerHTML = `<div class="up">Preparing…</div>`;
               const pid = randId();
-              const thumb = await resized(f, 700, 0.8), web = await resized(f, 2048, 0.86);
-              fig.innerHTML = `<img src="${URL.createObjectURL(thumb.blob)}" alt=""><div class="up" style="position:absolute;inset:auto 0 0 0;background:rgba(255,255,255,.85);padding:2px">Uploading…</div>`;
+              const copies = await makeCopies(f);
+              const thumb = { blob: copies.thumb, w: copies.w, h: copies.h }, web = { blob: copies.web };
+              const preview = URL.createObjectURL(thumb.blob);
+              fig.innerHTML = `<img src="${preview}" alt=""><div class="up" style="position:absolute;inset:auto 0 0 0;background:rgba(255,255,255,.85);padding:2px">Uploading…</div>`;
+              fig.querySelector("img").onload = () => URL.revokeObjectURL(preview);
               const dest = await api({ action: "galleryUploadUrls", id: g.id, photo: pid });
               const u = dest.r2 ? dest.urls : {};
               const filesMeta = { thumb: await putFile(g, pid, "thumb", thumb.blob, u.thumb), web: await putFile(g, pid, "web", web.blob, u.web), full: await putFile(g, pid, "full", f, u.full) };
               await savePhoto({ action: "addGalleryPhoto", id: g.id, photo: { id: pid, name: f.name, w: thumb.w, h: thumb.h, files: filesMeta } });
               fig.querySelector(".up")?.remove(); done++;
-            } catch (e) { failed++; fig.innerHTML = `<div class="up" style="color:var(--red)">Failed: ${esc(f.name)}</div>`; }
-            galNote(`Uploaded ${done} of ${files.length}${failed ? ` · ${failed} failed` : ""}…`);
+            } catch (e) {
+              failed++; fig.innerHTML = `<div class="up" style="color:var(--red)">Failed: ${esc(f.name)}</div>`;
+              if (/holds up to/i.test(e.message || "")) stopped = e.message;
+            }
+            galNote(`Uploaded ${done} of ${files.length}${failed ? ` · ${failed} failed` : ""}… keep this page open.`);
           }
         };
         await Promise.all([worker(), worker()]);
-        galNote(`${done} photo${done === 1 ? "" : "s"} added${failed ? `, ${failed} failed (try those again)` : ""}.`, failed ? "bad" : "ok");
+        window.removeEventListener("beforeunload", warnLeave);
+        galNote(stopped ? `${done} added. ${stopped}` : `${done} photo${done === 1 ? "" : "s"} added${failed ? `, ${failed} failed — drop the same photos in again and only the missing ones will upload` : ""}.`, failed ? "bad" : "ok");
         await loadGalleries();
       }
 
