@@ -58,6 +58,7 @@
   .progress.on { display: block; }
   footer { text-align: center; padding: 30px 20px 50px; color: var(--soft); font-size: 13px; border-top: 1px solid var(--line); }
   footer .serif { font-style: italic; font-size: 18px; color: var(--ink); display: block; margin-bottom: 4px; }
+  footer a { color: var(--ink); text-underline-offset: 3px; }
   @media (max-width: 600px) { .grid { columns: 2; column-gap: 6px; } .tile { margin-bottom: 6px; } .lb .stage { padding: 0 6px; } .lb .nav { display: none; } }
   /* cover: the first screen a client sees, one photo with their name and a button into the album */
   body.covered header.top, body.covered footer { display: none; }
@@ -74,6 +75,8 @@
   .cover .when { font-size: clamp(14px, 1.2vw, 16px); color: rgba(245,240,231,.88); }
   .cover .enter { margin-top: 10px; display: inline-flex; justify-content: center; align-items: center; gap: 12px; min-height: 52px; padding: 0 34px; border: 0; background: var(--ivory); color: var(--forest); font: 500 14px Jost, sans-serif; letter-spacing: .18em; text-transform: uppercase; cursor: pointer; }
   .cover .enter:hover { background: #fff; }
+  .cover .credit { margin-top: 6px; font-size: 13px; color: rgba(245,240,231,.82); }
+  .cover .credit a { color: inherit; text-underline-offset: 3px; }
   @keyframes cover-in { from { transform: scale(1.04); opacity: .4; } }
   @media (max-width: 600px) { .cover > img { object-position: 42% center; } .cover .cbody { align-items: stretch; } .cover .enter { width: 100%; } }
   @media (prefers-reduced-motion: reduce) { .tile img { transition: none; } .cover > img { animation: none; } }
@@ -88,7 +91,7 @@
   <div class="bbar"><button class="btn ghost" id="lb-heart">♡ Favourite</button><a class="btn" id="lb-dl" href="#">Download</a></div>
 </div>
 <div class="progress" id="progress" role="status"></div>
-<footer><span class="serif">Christmas, as we remember it.</span>Zako Studio · Instagram @zakostudi0</footer>
+<footer><span class="serif">Christmas, as we remember it.</span>Photographed by Zako Studio · <a href="mailto:zakotarastudio@gmail.com">zakotarastudio@gmail.com</a> · Instagram @zakostudi0 · <a href="https://zako-studio.netlify.app/">Book your own session</a></footer>
 
 <script>
 {
@@ -151,6 +154,7 @@
         <h1>${nameHtml(G.clientName)}</h1>
         <div class="when">${G.sessionDate ? esc(fullDate(G.sessionDate)) + " · " : ""}${count}</div>
         <button class="enter" id="enter" type="button">View your photos <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <div class="credit">Photographed by Zako Studio<br><a href="mailto:zakotarastudio@gmail.com">zakotarastudio@gmail.com</a></div>
       </div></section>`;
     $("enter").onclick = () => {
       try { sessionStorage.setItem(seenKey, "1"); } catch {}
