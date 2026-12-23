@@ -108,6 +108,9 @@ export function publicView(gallery) {
     message: gallery.message || "",
     expiresAt: gallery.expiresAt || null,
     allowDownload: gallery.allowDownload !== false,
+    sessionDate: gallery.sessionDate || null,
+    // The cover photo you picked, or the first photo if you haven't picked one (or it was removed).
+    coverPhoto: (gallery.photos || []).some((ph) => ph.id === gallery.coverPhoto) ? gallery.coverPhoto : (gallery.photos?.[0]?.id || null),
     token: t,
     photos: (gallery.photos || []).map((ph) => ({
       id: ph.id,

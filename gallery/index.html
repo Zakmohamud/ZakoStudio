@@ -59,7 +59,24 @@
   footer { text-align: center; padding: 30px 20px 50px; color: var(--soft); font-size: 13px; border-top: 1px solid var(--line); }
   footer .serif { font-style: italic; font-size: 18px; color: var(--ink); display: block; margin-bottom: 4px; }
   @media (max-width: 600px) { .grid { columns: 2; column-gap: 6px; } .tile { margin-bottom: 6px; } .lb .stage { padding: 0 6px; } .lb .nav { display: none; } }
-  @media (prefers-reduced-motion: reduce) { .tile img { transition: none; } }
+  /* cover: the first screen a client sees, one photo with their name and a button into the album */
+  body.covered header.top, body.covered footer { display: none; }
+  .cover { position: relative; min-height: 100vh; min-height: 100svh; overflow: hidden; background: #1c1f1c; color: var(--ivory); display: flex; flex-direction: column; justify-content: space-between; }
+  .cover > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; animation: cover-in 1.4s ease both; }
+  .cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20,22,20,.55) 0%, rgba(20,22,20,0) 20%, rgba(20,22,20,0) 38%, rgba(20,22,20,.88) 100%); }
+  .cover .chead, .cover .cbody { position: relative; z-index: 1; }
+  .cover .chead { display: flex; justify-content: space-between; align-items: center; padding: clamp(20px, 3vw, 32px) clamp(20px, 4vw, 56px); }
+  .cover .chead .brand { font-family: "Cormorant Garamond", Georgia, serif; font-size: clamp(22px, 2.2vw, 30px); }
+  .cover .chead .k, .cover .cbody .k { font-size: clamp(10px, 1vw, 12px); letter-spacing: .3em; text-transform: uppercase; text-shadow: 0 1px 6px rgba(0,0,0,.5); }
+  .cover .cbody { display: flex; flex-direction: column; align-items: center; text-align: center; gap: clamp(10px, 1.4vw, 18px); padding: 0 22px clamp(44px, 9vh, 88px); }
+  .cover .cbody .k { color: #E2D3B0; }
+  .cover h1 { margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-weight: 400; font-size: clamp(50px, 7.4vw, 108px); line-height: .96; text-shadow: 0 2px 24px rgba(0,0,0,.25); }
+  .cover .when { font-size: clamp(14px, 1.2vw, 16px); color: rgba(245,240,231,.88); }
+  .cover .enter { margin-top: 10px; display: inline-flex; justify-content: center; align-items: center; gap: 12px; min-height: 52px; padding: 0 34px; border: 0; background: var(--ivory); color: var(--forest); font: 500 14px Jost, sans-serif; letter-spacing: .18em; text-transform: uppercase; cursor: pointer; }
+  .cover .enter:hover { background: #fff; }
+  @keyframes cover-in { from { transform: scale(1.04); opacity: .4; } }
+  @media (max-width: 600px) { .cover > img { object-position: 42% center; } .cover .cbody { align-items: stretch; } .cover .enter { width: 100%; } }
+  @media (prefers-reduced-motion: reduce) { .tile img { transition: none; } .cover > img { animation: none; } }
 </style>
 </head>
 <body>
@@ -99,7 +116,7 @@
     let res, data;
     try { res = await fetch("/api/gallery?" + q); data = await res.json(); }
     catch { return screen("We couldn't open your gallery", "Please check your connection and try again.", `<p><button class="btn" onclick="location.reload()">Try again</button></p>`); }
-    if (res.ok) { G = data; try { sessionStorage.setItem(tokKey, G.token); } catch {} return render(); }
+    if (res.ok) { G = data; try { sessionStorage.setItem(tokKey, G.token); } catch {} return opened() ? render() : showCover(); }
     if (data.state === "pin") {
       screen(`Welcome${data.clientName ? ", " + esc(first(data.clientName)) : ""}`, "Your gallery is protected. Enter the PIN from your email to open it.",
         `<form class="pin" id="pin-form"><input id="pin" inputmode="numeric" autocomplete="one-time-code" maxlength="8" aria-label="Gallery PIN" required><button class="btn">Open</button></form><div class="err" id="pin-err">${data.wrong ? "That PIN didn't match. Please try again." : ""}</div>`);
@@ -113,6 +130,33 @@
   }
 
   const list = () => filter === "fav" ? G.photos.filter((p) => p.favourite) : G.photos;
+
+  // ---- Cover: shown first each time the link is opened in a new tab; "View your photos" opens the album ----
+  const seenKey = "zs-gallery-open-" + id;
+  const opened = () => { try { return sessionStorage.getItem(seenKey) === "1"; } catch { return false; } };
+  const fullDate = (iso) => iso ? new Date(iso + "T12:00:00").toLocaleDateString("en-CA", { month: "long", day: "numeric", year: "numeric" }) : "";
+  function nameHtml(n) {
+    const m = String(n || "").trim().match(/^(.*\S)\s+(family)$/i);
+    return m ? `${esc(m[1])} <i>${esc(m[2])}</i>` : esc(n);
+  }
+  function showCover() {
+    const p = G.photos.find((x) => x.id === G.coverPhoto) || G.photos[0];
+    if (!p) return render();
+    document.body.classList.add("covered");
+    const count = `${G.photos.length} photograph${G.photos.length === 1 ? "" : "s"}`;
+    $("app").innerHTML = `<section class="cover" aria-label="Your gallery">
+      <img src="${fileUrl(p, "web")}" alt="" fetchpriority="high">
+      <div class="chead"><div class="brand">Zako Studio</div><div class="k">Private gallery</div></div>
+      <div class="cbody"><div class="k">${esc(G.title)}</div>
+        <h1>${nameHtml(G.clientName)}</h1>
+        <div class="when">${G.sessionDate ? esc(fullDate(G.sessionDate)) + " · " : ""}${count}</div>
+        <button class="enter" id="enter" type="button">View your photos <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div></section>`;
+    $("enter").onclick = () => {
+      try { sessionStorage.setItem(seenKey, "1"); } catch {}
+      document.body.classList.remove("covered"); render(); window.scrollTo(0, 0);
+    };
+  }
 
   function render() {
     const favs = G.photos.filter((p) => p.favourite).length;

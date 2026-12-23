@@ -76,6 +76,8 @@ export default async function handler(request) {
         if (pin && !/^\d{4,8}$/.test(pin)) return jsonResponse(400, { message: "A PIN is 4 to 8 digits (or leave it empty)." });
         const expiresAt = body.expiresAt === undefined ? g.expiresAt : body.expiresAt || null;
         if (expiresAt && !isISODate(expiresAt)) return jsonResponse(400, { message: "Pick a valid closing date." });
+        const sessionDate = body.sessionDate === undefined ? (g.sessionDate || null) : body.sessionDate || null;
+        if (sessionDate && !isISODate(sessionDate)) return jsonResponse(400, { message: "Pick a valid session date." });
         if (!isNew && pin !== (g.pin || "")) g.version = (g.version || 1) + 1; // a new PIN invalidates old links' saved access
         Object.assign(g, {
           clientName,
@@ -85,6 +87,7 @@ export default async function handler(request) {
           inquiryId: cleanText(body.inquiryId ?? g.inquiryId ?? "", 80),
           pin,
           expiresAt,
+          sessionDate,
           allowDownload: body.allowDownload === undefined ? g.allowDownload !== false : Boolean(body.allowDownload),
           published: body.published === undefined ? Boolean(g.published) : Boolean(body.published)
         });
@@ -137,7 +140,7 @@ export default async function handler(request) {
         }
         // Re-read just before saving so a photo recorded meanwhile isn't overwritten.
         const latest = (await readGallery(g.id)) || g;
-        g.photos = latest.photos;
+        Object.assign(g, latest);
         g.photos = [...(g.photos || []).filter((x) => x.id !== ph.id),
           { id: ph.id, name: cleanText(ph.name, 120), w: Number(ph.w) || 0, h: Number(ph.h) || 0, files, addedAt: new Date().toISOString() }];
         await writeGallery(g);
@@ -152,6 +155,16 @@ export default async function handler(request) {
         g.photos = (g.photos || []).filter((x) => x.id !== body.photo);
         await writeGallery(g);
         return jsonResponse(200, { photoCount: g.photos.length });
+      }
+
+      case "setGalleryCover": {
+        // The photo shown on the cover page clients see when they open their link.
+        const g = await readGallery(body.id);
+        if (!g) return jsonResponse(404, { message: "Gallery not found." });
+        if (!(g.photos || []).some((ph) => ph.id === body.photo)) return jsonResponse(404, { message: "Photo not found." });
+        g.coverPhoto = body.photo;
+        await writeGallery(g);
+        return jsonResponse(200, { coverPhoto: g.coverPhoto });
       }
 
       case "removeDuplicatePhotos": {
